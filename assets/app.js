@@ -782,9 +782,10 @@
 
     $('company').addEventListener('input', function (e) { S.company = e.target.value.slice(0, 40) || t('defaultCompany'); save(); });
     $('lang').addEventListener('change', function (e) {
+      var oldLang = lang;
       lang = e.target.value === 'en' ? 'en' : 'ko'; lsSet(LANGKEY, lang);
       if (!S.edited) { var f = fresh(); S.company = f.company; S.depts = f.depts; sel = null; save(true); }
-      else toast(t('toastLangKept'));
+      else if (translateDefaults(oldLang, lang)) toast(t('toastLangKept'));
       closePop(); renderAll();
     });
     $('btnAI').addEventListener('click', function () { renderAISettings(); showDialog($('dlgAI')); });
@@ -957,6 +958,27 @@
         S.results = S.results.filter(function (r) { return r.id !== viewing.id; }); save(true); renderResults(); hideDialog(vd); viewing = null;
       }
     });
+  }
+  // Swap untouched sample text (names, roles, descriptions) into the new language; keep anything the user wrote.
+  // Returns true if some text was left as the user wrote it.
+  function translateDefaults(from, to) {
+    if (from === to) return false;
+    var a = CO.sample(from), b = CO.sample(to), kept = false;
+    function key(id) { return String(id).split('-')[0]; }
+    var da = {}, db = {}, sa = {}, sb = {};
+    a.depts.forEach(function (d) { da[d.id] = d; d.staff.forEach(function (s) { sa[key(s.id)] = s; }); });
+    b.depts.forEach(function (d) { db[d.id] = d; d.staff.forEach(function (s) { sb[key(s.id)] = s; }); });
+    if (S.company === a.company) S.company = b.company; else kept = true;
+    S.depts.forEach(function (d) {
+      if (da[d.id] && db[d.id]) { if (d.name === da[d.id].name) d.name = db[d.id].name; else kept = true; } else kept = true;
+      d.staff.forEach(function (s) {
+        var k = key(s.id), o = sa[k], n = sb[k];
+        if (!o || !n || s.id.indexOf(k + '-') !== 0) { kept = true; return; }
+        ['name', 'role', 'desc', 'call'].forEach(function (f) { if (s[f] === o[f]) s[f] = n[f]; else if (s[f]) kept = true; });
+      });
+    });
+    save();
+    return kept;
   }
   function previewText(x) { var map = fileNames(); return '# .claude/agents/' + map[x.staff.id] + '.md\n\n' + agentMd(x.staff, x.dept, map[x.staff.id]); }
   function printResult(r) {
