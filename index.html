@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cloud Office · AI 사무실</title>
+<meta name="description" content="A 2.5D office where AI staff take tasks from a boss, get reviewed, and deliver results. Bring your own API key (Claude, OpenAI, Gemini or any OpenAI-compatible server), or try the demo with no key.">
+<meta name="theme-color" content="#1E2A3B">
+<meta property="og:title" content="Cloud Office">
+<meta property="og:description" content="A 2.5D AI office: boss → staff → review → results. Korean and English.">
+<meta property="og:image" content="docs/office.png">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <img src="assets/icon.svg" alt="" width="34" height="34">
+      <div class="brand-text">
+        <span class="brand-name">Cloud Office <small data-t="tagline">AI 직원들이 일하는 사무실</small></span>
+        <input id="company" type="text" maxlength="40" data-ta="companyLabel" aria-label="회사 이름" autocomplete="off">
+      </div>
+    </div>
+    <div class="chips" id="chips" aria-live="polite"></div>
+    <div class="bar-acts">
+      <select id="lang" class="btn" data-ta="langLabel" aria-label="언어">
+        <option value="ko">한국어</option>
+        <option value="en">English</option>
+      </select>
+      <button type="button" class="btn" id="btnAI"><span id="engDot" class="eng-dot demo"></span><span data-t="aiConnect">AI 연결</span></button>
+      <button type="button" class="btn primary" id="btnZip" data-t="exportZip">직원 파일 받기</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="left">
+      <div class="stage" id="stage" data-tod="day">
+        <div class="scroller" id="scroller"><svg id="scene" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Office"></svg></div>
+        <div class="cam" role="toolbar">
+          <button type="button" id="fitBtn" class="ic" data-ta="fit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg></button>
+          <button type="button" id="zinBtn" class="ic" data-ta="zoomIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg></button>
+          <button type="button" id="zoutBtn" class="ic" data-ta="zoomOut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg></button>
+          <button type="button" id="followBtn" class="ic tog" data-ta="follow" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg></button>
+          <button type="button" id="soundBtn" class="ic tog" data-ta="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" /></svg></button>
+        </div>
+        <div class="legend"><span class="dot d-work"></span><span data-t="st_work">근무중</span><span class="dot d-rest"></span><span data-t="st_rest">휴식</span><span class="dot d-off"></span><span data-t="st_off">퇴근</span><span class="sep"></span><span data-t="hintClick">직원이나 부서 이름표를 눌러 보세요</span></div>
+        <div class="pop" id="pop" hidden></div>
+      </div>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <textarea id="taskInput" rows="2" maxlength="4000" data-tp="composerPh" data-ta="composerPh"></textarea>
+        <div class="comp-row">
+          <label class="field"><span data-t="targetLabel">담당</span><select id="target"></select></label>
+          <label class="chk"><input type="checkbox" id="reviewChk" checked><span data-t="reviewLabel">검토 거치기</span></label>
+          <button type="button" class="eng-note" id="engNote"></button>
+          <span class="kbd" data-t="composerHint">Ctrl+Enter로 보내기</span>
+          <button type="button" class="btn" id="stopBtn" data-t="stop" hidden>멈추기</button>
+          <button type="submit" class="btn primary" id="sendBtn" data-t="send">맡기기</button>
+        </div>
+      </form>
+    </section>
+
+    <aside class="side">
+      <nav class="tabs" role="tablist">
+        <button type="button" role="tab" data-tab="activity" class="on" aria-selected="true"><span data-t="tabActivity">활동</span></button>
+        <button type="button" role="tab" data-tab="results" aria-selected="false"><span data-t="tabResults">결과함</span><span class="tbadge" id="resBadge" hidden>0</span></button>
+        <button type="button" role="tab" data-tab="edit" aria-selected="false"><span data-t="tabEdit">편집</span></button>
+      </nav>
+      <div class="panel" id="p-activity" role="tabpanel">
+        <div class="queue" id="queue" hidden></div>
+        <div id="feed" aria-live="polite"></div>
+      </div>
+      <div class="panel" id="p-results" role="tabpanel" hidden><div id="results"></div></div>
+      <div class="panel" id="p-edit" role="tabpanel" hidden><div id="editor"></div></div>
+    </aside>
+  </main>
+
+  <footer class="foot" data-t="footer">Cloud Office · MIT License</footer>
+</div>
+
+<dialog id="dlgAI" class="dlg" aria-labelledby="aiTitle">
+  <div class="dlg-in">
+    <header class="dlg-head"><h2 id="aiTitle" data-t="aiTitle">AI 연결</h2><button type="button" class="x" data-close="1" data-ta="close" aria-label="닫기">×</button></header>
+    <p class="muted" data-t="aiIntro"></p>
+    <div class="grid2">
+      <label class="field col"><span data-t="defEngLabel"></span><select id="defEng"></select></label>
+      <label class="field col"><span data-t="revEngLabel"></span><select id="revEng"></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="optRevise"><span data-t="optReviseLabel"></span></label>
+
+    <div class="provs">
+      <section class="prov" data-p="anthropic">
+        <div class="prov-head"><b>Claude <small>Anthropic</small></b><span class="pstate"></span></div>
+        <label class="field col"><span data-t="keyLabel"></span><span class="keyrow"><input type="password" data-k="key" autocomplete="off" spellcheck="false" placeholder="sk-ant-…"><button type="button" class="mini" data-show="1" data-t="showKey"></button></span></label>
+        <label class="field col"><span data-t="modelLabel"></span><input type="text" data-k="model" spellcheck="false" placeholder="claude-sonnet-5-5"></label>
+        <div class="prov-foot"><button type="button" class="btn sm" data-test="anthropic" data-t="test"></button><a href="https://docs.claude.com/en/docs/about-claude/models/overview" target="_blank" rel="noopener noreferrer" data-t="docsLink"></a></div>
+        <p class="ptest"></p>
+      </section>
+      <section class="prov" data-p="openai">
+        <div class="prov-head"><b>OpenAI <small>Responses API</small></b><span class="pstate"></span></div>
+        <label class="field col"><span data-t="keyLabel"></span><span class="keyrow"><input type="password" data-k="key" autocomplete="off" spellcheck="false" placeholder="sk-…"><button type="button" class="mini" data-show="1" data-t="showKey"></button></span></label>
+        <label class="field col"><span data-t="modelLabel"></span><input type="text" data-k="model" spellcheck="false" placeholder="gpt-6.2-sol"></label>
+        <div class="prov-foot"><button type="button" class="btn sm" data-test="openai" data-t="test"></button><a href="https://developers.openai.com/api/docs/models" target="_blank" rel="noopener noreferrer" data-t="docsLink"></a></div>
+        <p class="ptest"></p>
+      </section>
+      <section class="prov" data-p="gemini">
+        <div class="prov-head"><b>Gemini <small>Google</small></b><span class="pstate"></span></div>
+        <label class="field col"><span data-t="keyLabel"></span><span class="keyrow"><input type="password" data-k="key" autocomplete="off" spellcheck="false" placeholder="AIza…"><button type="button" class="mini" data-show="1" data-t="showKey"></button></span></label>
+        <label class="field col"><span data-t="modelLabel"></span><input type="text" data-k="model" spellcheck="false" placeholder="gemini-3.8-flash"></label>
+        <div class="prov-foot"><button type="button" class="btn sm" data-test="gemini" data-t="test"></button><a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener noreferrer" data-t="docsLink"></a></div>
+        <p class="ptest"></p>
+      </section>
+      <section class="prov" data-p="custom">
+        <div class="prov-head"><b><span data-t="engCustom"></span> <small>/chat/completions</small></b><span class="pstate"></span></div>
+        <p class="muted small" data-t="customNote"></p>
+        <label class="field col"><span data-t="baseLabel"></span><input type="url" data-k="base" spellcheck="false" placeholder="http://localhost:11434/v1"></label>
+        <label class="field col"><span data-t="modelLabel"></span><input type="text" data-k="model" spellcheck="false" placeholder="llama3.2"></label>
+        <label class="field col"><span data-t="keyLabel"></span><span class="keyrow"><input type="password" data-k="key" autocomplete="off" spellcheck="false"><button type="button" class="mini" data-show="1" data-t="showKey"></button></span></label>
+        <div class="prov-foot"><button type="button" class="btn sm" data-test="custom" data-t="test"></button></div>
+        <p class="ptest"></p>
+      </section>
+    </div>
+    <label class="chk"><input type="checkbox" id="optRemember"><span data-t="rememberLabel"></span></label>
+    <p class="muted small" data-t="rememberNote"></p>
+    <p class="muted small" data-t="costNote"></p>
+    <div class="dlg-foot"><button type="button" class="btn primary" data-close="1" data-t="close"></button></div>
+  </div>
+</dialog>
+
+<dialog id="dlgView" class="dlg wide" aria-labelledby="vTitle">
+  <div class="dlg-in">
+    <header class="dlg-head"><div><h2 id="vTitle"></h2><p class="muted small" id="vMeta"></p></div><button type="button" class="x" data-v="close" data-ta="close" aria-label="닫기">×</button></header>
+    <details class="vtask"><summary data-t="vTaskTitle">요청</summary><p id="vTask"></p></details>
+    <article class="mdv" id="vBody"></article>
+    <details class="vnotes" id="vNotes" hidden><summary id="vNotesTitle"></summary><div class="mdv" id="vNotesBody"></div></details>
+    <div class="dlg-foot">
+      <button type="button" class="btn danger sm" data-v="del" data-t="del"></button>
+      <span class="grow"></span>
+      <button type="button" class="btn sm" data-v="copy" data-t="copy"></button>
+      <button type="button" class="btn sm" data-v="md" data-t="downloadMd"></button>
+      <button type="button" class="btn primary sm" data-v="pdf" data-t="savePdf"></button>
+    </div>
+  </div>
+</dialog>
+
+<input type="file" id="fileIn" accept="application/json,.json" hidden>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+
+<script src="assets/i18n.js"></script>
+<script src="assets/scene.js"></script>
+<script src="assets/engine.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
