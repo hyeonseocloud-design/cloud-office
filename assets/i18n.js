@@ -1,30 +1,44 @@
-/* Cloud Office - text in Korean and English, and the sample office. */
+/* Cloud Office - interface text in six languages, the sample office, and demo-mode answers.
+   To add a language: add it to CO.LANGS, add a dictionary to CO.I18N, a sample to SAMPLE and demo text to DEMO.
+   Missing keys fall back to English. */
 (function () {
   'use strict';
   var CO = window.CO = window.CO || {};
 
+  // code, name shown in the menu, html lang, the language name sent to the AI, whether it is set in a Latin script
+  CO.LANGS = [
+    { code: 'ko', label: '한국어', html: 'ko', ai: 'Korean', latin: false },
+    { code: 'en', label: 'English', html: 'en', ai: 'English', latin: true },
+    { code: 'ja', label: '日本語', html: 'ja', ai: 'Japanese', latin: false },
+    { code: 'zh', label: '简体中文', html: 'zh-CN', ai: 'Simplified Chinese', latin: false },
+    { code: 'pt', label: 'Português (BR)', html: 'pt-BR', ai: 'Brazilian Portuguese', latin: true },
+    { code: 'id', label: 'Bahasa Indonesia', html: 'id', ai: 'Indonesian', latin: true }
+  ];
+
   CO.I18N = {
     ko: {
       docTitle: 'Cloud Office · AI 사무실', tagline: 'AI 직원들이 일하는 사무실', companyLabel: '회사 이름', defaultCompany: '우리 회사 AI 사무실',
-      langLabel: '언어', aiConnect: 'AI 연결', exportZip: '직원 파일 받기',
+      langLabel: '언어', aiConnect: 'AI 연결', exportZip: '직원 파일 받기', people1: '{n}명', peopleN: '{n}명',
       st_work: '근무중', st_rest: '휴식', st_off: '퇴근', status: '상태',
       fit: '전체 보기', zoomIn: '확대', zoomOut: '축소', follow: '일하는 직원 따라가기', sound: '완료 알림 소리',
       hintClick: '직원이나 부서 이름표를 눌러 보세요', floorLabel: '1F · CLOUD OFFICE', lounge: '라운지', emptyRoom: '아직 직원이 없어요', emptyOffice: '부서가 없습니다. 편집 탭에서 부서를 추가해 보세요.',
+      modeOne: '한 가지 일', modeMulti: '각자 맡기기', multiHint: '직원마다 다른 일을 적으면 동시에 진행해요 (한 번에 최대 3건).',
+      rowStaff: '직원', rowTaskPh: '이 직원에게 맡길 일', addRow: '+ 한 명 더', removeRow: '이 줄 지우기', sameAll: '첫 줄 내용을 모두에게', sendAll: '모두 맡기기',
       composerPh: '사장에게 일을 맡겨 보세요. 예: 다음 주 팀 회의 안건을 정리해줘', composerHint: 'Ctrl+Enter로 보내기',
-      targetLabel: '담당', assignAuto: '사장이 알아서 배정', reviewLabel: '검토 거치기', send: '맡기기', stop: '멈추기',
+      targetLabel: '담당', assignAuto: '사장이 알아서 배정', reviewLabel: '검토 거치기', send: '맡기기', stop: '모두 멈추기', stopTask: '이 일 멈추기',
       engNoteDemo: '지금은 데모 모드예요. 키 없이 흐름만 보여 줍니다. 눌러서 AI 연결', engNote: '지금 엔진: {engine}', engNoteMissing: '{engine} 설정이 필요해요. 눌러서 AI 연결',
       tabActivity: '활동', tabResults: '결과함', tabEdit: '편집',
       feedEmpty: '아직 활동이 없어요. 아래 예시를 눌러 첫 일을 맡겨 보세요.',
       ex1: '다음 주 팀 회의 안건 5개를 뽑아줘', ex2: '신제품 소개 문구 3개 써줘', ex3: '고객 문의 답변 초안을 예의 바르게 써줘',
       step_routing: '사장 배정', step_working: '작업', step_review: '검토', step_done: '완료',
-      qWho: '담당: {dept} {name}', qWaiting: '대기 중인 일 {n}개',
+      qWho: '담당: {dept} {name}', qWaiting: '대기 중인 일 {n}개', qActive: '진행 중 {n}건',
       logQueued: '새 일: "{task}"', logRouted: '{boss} → {dept} {name}에게 배정했어요', logRoutedNoBoss: '{dept} {name}에게 배정했어요',
-      logRouteGuess: '사장 답에서 담당자를 찾지 못해 내용으로 골랐어요', logRouteFallback: '배정에 실패해 내용으로 골랐어요: {reason}',
+      logRouteGuess: '사장 답에서 담당자를 찾지 못해 내용으로 골랐어요', logRouteFallback: '배정에 실패해 내용으로 골랐어요: {reason}', logWaitBusy: '{name} 직원이 다른 일을 하고 있어 끝나면 시작해요',
       logCalledIn: '{name} 직원을 출근시켰어요', logWorking: '{name} 작업 시작 ({engine})', logReviewing: '{name} 검토 시작 ({engine})',
       logPass: '{name}: 검토 통과', logRevise: '{name}: 수정 요청', logRevised: '{name}: 검토 메모를 반영해 고쳤어요', logNoReviewer: '검토 부서가 없어 검토 없이 마쳤어요',
-      logDone: '완료: "{title}" 결과함에 넣었어요', logStopped: '일을 멈췄어요',
-      bGot: '받았어요', bAssign: '{name}님 부탁해요', bWorking: '작성 중', bDone: '다 했어요!', bReviewing: '검토 중', bPass: '검토 통과!', bRevise: '수정 부탁해요', bFixing: '고치는 중', bStopped: '멈췄어요', bError: '문제가 생겼어요',
-      open: '열기', toastDone: '결과가 결과함에 도착했어요',
+      logDone: '완료: "{title}" 결과함에 넣었어요', logStopped: '일을 멈췄어요: "{task}"',
+      bGot: '받았어요', bAssign: '{name}님 부탁해요', bWorking: '작성 중', bDone: '다 했어요!', bReviewing: '검토 중', bPass: '검토 통과!', bRevise: '수정 부탁해요', bFixing: '고치는 중', bStopped: '멈췄어요', bError: '문제가 생겼어요', bWait: '앞일 끝나면 할게요',
+      open: '열기', toastDone: '결과가 결과함에 도착했어요', toastQueuedN: '{n}건을 맡겼어요', toastMultiEmpty: '맡길 일을 한 줄 이상 적어 주세요', toastRowAdded: '각자 맡기기에 {name} 추가',
       resultsEmpty: '완성된 결과가 여기에 쌓여요. 결과는 Markdown 파일이나 PDF로 저장할 수 있어요.', untitled: '제목 없음',
       vPass: '검토 통과', vRevise: '수정 요청', vRevised: '검토 반영', vNone: '검토 없음',
       vMeta: '{dept} {name} · {time} · {engine}', vTaskTitle: '요청', vResultTitle: '결과', vNotesTitle: '검토 메모 · {name}',
@@ -61,25 +75,27 @@
     },
     en: {
       docTitle: 'Cloud Office · AI office', tagline: 'An office where AI staff work', companyLabel: 'Company name', defaultCompany: 'Our AI Office',
-      langLabel: 'Language', aiConnect: 'AI connections', exportZip: 'Download staff files',
+      langLabel: 'Language', aiConnect: 'AI connections', exportZip: 'Download staff files', people1: '1 person', peopleN: '{n} people',
       st_work: 'Working', st_rest: 'Break', st_off: 'Off', status: 'Status',
       fit: 'Show all', zoomIn: 'Zoom in', zoomOut: 'Zoom out', follow: 'Follow the active staff', sound: 'Sound when done',
       hintClick: 'Click a staff member or a room sign', floorLabel: '1F · CLOUD OFFICE', lounge: 'Lounge', emptyRoom: 'No staff yet', emptyOffice: 'No departments yet. Add one in the Edit tab.',
+      modeOne: 'One task', modeMulti: 'Assign to each', multiHint: 'Write a different task for each person and they work at the same time (up to 3 at once).',
+      rowStaff: 'Staff', rowTaskPh: 'Task for this person', addRow: '+ Add person', removeRow: 'Remove this row', sameAll: 'Copy the first task to everyone', sendAll: 'Assign all',
       composerPh: 'Give the boss a task. e.g. Draft the agenda for next week\'s team meeting', composerHint: 'Ctrl+Enter to send',
-      targetLabel: 'Assign to', assignAuto: 'Let the boss decide', reviewLabel: 'Send to review', send: 'Assign', stop: 'Stop',
+      targetLabel: 'Assign to', assignAuto: 'Let the boss decide', reviewLabel: 'Send to review', send: 'Assign', stop: 'Stop all', stopTask: 'Stop this task',
       engNoteDemo: 'Demo mode: shows the flow without a key. Click to connect an AI', engNote: 'Engine: {engine}', engNoteMissing: '{engine} needs setup. Click to connect',
       tabActivity: 'Activity', tabResults: 'Results', tabEdit: 'Edit',
       feedEmpty: 'Nothing has happened yet. Click an example below to give the first task.',
       ex1: 'List 5 agenda items for next week\'s team meeting', ex2: 'Write 3 taglines for our new product', ex3: 'Draft a polite reply to a customer inquiry',
       step_routing: 'Boss assigns', step_working: 'Work', step_review: 'Review', step_done: 'Done',
-      qWho: '{name} · {dept}', qWaiting: '{n} task(s) waiting',
+      qWho: '{name} · {dept}', qWaiting: '{n} task(s) waiting', qActive: '{n} in progress',
       logQueued: 'New task: "{task}"', logRouted: '{boss} assigned it to {name} ({dept})', logRoutedNoBoss: 'Assigned to {name} ({dept})',
-      logRouteGuess: 'The boss reply named no one, so the staff was picked by topic', logRouteFallback: 'Routing failed, picked by topic instead: {reason}',
+      logRouteGuess: 'The boss reply named no one, so the staff was picked by topic', logRouteFallback: 'Routing failed, picked by topic instead: {reason}', logWaitBusy: '{name} is busy and will start when the current task is done',
       logCalledIn: '{name} was called in to work', logWorking: '{name} started working ({engine})', logReviewing: '{name} started reviewing ({engine})',
       logPass: '{name}: approved', logRevise: '{name}: asked for changes', logRevised: '{name}: revised after review', logNoReviewer: 'No review department, so it finished without review',
-      logDone: 'Done: "{title}" is in Results', logStopped: 'Task stopped',
-      bGot: 'Got it', bAssign: '{name}, please', bWorking: 'Writing', bDone: 'Done!', bReviewing: 'Reviewing', bPass: 'Approved!', bRevise: 'Needs changes', bFixing: 'Revising', bStopped: 'Stopped', bError: 'Something broke',
-      open: 'Open', toastDone: 'A result arrived in Results',
+      logDone: 'Done: "{title}" is in Results', logStopped: 'Stopped: "{task}"',
+      bGot: 'Got it', bAssign: '{name}, please', bWorking: 'Writing', bDone: 'Done!', bReviewing: 'Reviewing', bPass: 'Approved!', bRevise: 'Needs changes', bFixing: 'Revising', bStopped: 'Stopped', bError: 'Something broke', bWait: 'Next in line',
+      open: 'Open', toastDone: 'A result arrived in Results', toastQueuedN: '{n} task(s) assigned', toastMultiEmpty: 'Write at least one task', toastRowAdded: '{name} added to Assign to each',
       resultsEmpty: 'Finished results collect here. Save any of them as Markdown or PDF.', untitled: 'Untitled',
       vPass: 'Approved', vRevise: 'Changes asked', vRevised: 'Revised', vNone: 'No review',
       vMeta: '{name} · {dept} · {time} · {engine}', vTaskTitle: 'Task', vResultTitle: 'Result', vNotesTitle: 'Review notes · {name}',
@@ -99,7 +115,7 @@
       confirmDelDept: 'Delete the "{name}" department and its {n} staff?', confirmDelStaff: 'Delete "{name}"?', confirmReset: 'Reset departments and staff to the sample? AI connections and Results stay.',
       toastReset: 'Reset to the sample', toastFull: 'A department can hold up to 30 staff', toastMaxDept: 'You can have up to 24 departments', toastSaved: 'Office saved to a file',
       toastTooBig: 'File is too large', toastLoaded: 'Office loaded', toastBadFile: 'Could not load that file', toastNoStaff: 'There are no staff to download', toastZip: 'Downloaded Claude Code files for {n} staff',
-      toastLangKept: 'Your own text stays in the language you wrote it', toastFollowOn: 'Following the active staff', toastFollowOff: 'Camera stays put', toastEmptyTask: 'Write a task first', toastStorage: 'Browser storage is full, so this was not saved',
+      toastLangKept: 'Text you wrote yourself stays in the language you wrote it', toastFollowOn: 'Following the active staff', toastFollowOff: 'Camera stays put', toastEmptyTask: 'Write a task first', toastStorage: 'Browser storage is full, so this was not saved',
       aiTitle: 'AI connections', aiIntro: 'Add an API key and your staff work with a real AI. The key goes straight from this browser to that provider, never to this site or anywhere else.',
       defEngLabel: 'Default AI for the boss and staff', revEngLabel: 'AI for the review department', revSame: 'Same as the staff', optReviseLabel: 'If review asks for changes, revise once',
       keyLabel: 'API key', modelLabel: 'Model name', baseLabel: 'Base URL', test: 'Test', showKey: 'Show', hideKey: 'Hide', docsLink: 'Model list',
@@ -113,41 +129,432 @@
       err_empty: 'The reply was empty', err_base: 'The address must start with http:// or https://', err_provider: 'Unknown AI provider', err_blocked: 'The reply was blocked by a safety policy',
       err_noworkers: 'There is no one to do the work. Add staff in the Edit tab', err_unknown: 'Something unexpected went wrong',
       footer: 'Cloud Office · MIT License · Your content and keys stay in this browser'
+    },
+    ja: {
+      docTitle: 'Cloud Office · AIオフィス', tagline: 'AIスタッフが働くオフィス', companyLabel: '会社名', defaultCompany: 'わが社のAIオフィス',
+      langLabel: '言語', aiConnect: 'AI接続', exportZip: 'スタッフファイル', people1: '{n}人', peopleN: '{n}人',
+      st_work: '勤務中', st_rest: '休憩', st_off: '退勤', status: '状態',
+      fit: '全体を表示', zoomIn: '拡大', zoomOut: '縮小', follow: '作業中のスタッフを追う', sound: '完了時に音を鳴らす',
+      hintClick: 'スタッフや部署の名札をクリックしてみてください', floorLabel: '1F · CLOUD OFFICE', lounge: 'ラウンジ', emptyRoom: 'まだスタッフがいません', emptyOffice: '部署がありません。編集タブで部署を追加してください。',
+      modeOne: 'ひとつの仕事', modeMulti: 'それぞれに任せる', multiHint: 'スタッフごとに別の仕事を書くと、同時に進めます（一度に最大3件）。',
+      rowStaff: 'スタッフ', rowTaskPh: 'このスタッフに任せる仕事', addRow: '+ もう一人', removeRow: 'この行を削除', sameAll: '1行目を全員にコピー', sendAll: 'まとめて任せる',
+      composerPh: '社長に仕事を任せましょう。例：来週のチーム会議の議題をまとめて', composerHint: 'Ctrl+Enterで送信',
+      targetLabel: '担当', assignAuto: '社長におまかせ', reviewLabel: 'レビューを通す', send: '任せる', stop: 'すべて止める', stopTask: 'この仕事を止める',
+      engNoteDemo: 'デモモードです。キーなしで流れだけ見せます。クリックしてAI接続', engNote: '使用中のAI：{engine}', engNoteMissing: '{engine}の設定が必要です。クリックしてAI接続',
+      tabActivity: '活動', tabResults: '成果物', tabEdit: '編集',
+      feedEmpty: 'まだ活動はありません。下の例をクリックして最初の仕事を任せてみましょう。',
+      ex1: '来週のチーム会議の議題を5つ挙げて', ex2: '新製品の紹介コピーを3つ書いて', ex3: 'お客様からの問い合わせへの丁寧な返信案を書いて',
+      step_routing: '割り振り', step_working: '作業', step_review: 'レビュー', step_done: '完了',
+      qWho: '担当：{dept} {name}', qWaiting: '待機中の仕事 {n}件', qActive: '進行中 {n}件',
+      logQueued: '新しい仕事：「{task}」', logRouted: '{boss} → {dept}の{name}に割り振りました', logRoutedNoBoss: '{dept}の{name}に割り振りました',
+      logRouteGuess: '社長の返事に担当者がなかったので、内容から選びました', logRouteFallback: '割り振りに失敗したので内容から選びました：{reason}', logWaitBusy: '{name}は別の仕事中です。終わったら始めます',
+      logCalledIn: '{name}を出勤させました', logWorking: '{name}が作業開始（{engine}）', logReviewing: '{name}がレビュー開始（{engine}）',
+      logPass: '{name}：レビュー通過', logRevise: '{name}：修正依頼', logRevised: '{name}：レビューのメモを反映して直しました', logNoReviewer: 'レビュー部署がないため、レビューなしで終了しました',
+      logDone: '完了：「{title}」を成果物に入れました', logStopped: '止めました：「{task}」',
+      bGot: '受け取りました', bAssign: '{name}さん、お願い', bWorking: '作成中', bDone: 'できました！', bReviewing: 'レビュー中', bPass: 'OKです！', bRevise: '修正お願い', bFixing: '修正中', bStopped: '止めました', bError: '問題が発生', bWait: '次にやります',
+      open: '開く', toastDone: '成果物が届きました', toastQueuedN: '{n}件を任せました', toastMultiEmpty: '仕事を1行以上書いてください', toastRowAdded: '「それぞれに任せる」に{name}を追加',
+      resultsEmpty: '完成した成果物がここにたまります。MarkdownやPDFで保存できます。', untitled: '無題',
+      vPass: 'レビュー通過', vRevise: '修正依頼', vRevised: '修正済み', vNone: 'レビューなし',
+      vMeta: '{dept} {name} · {time} · {engine}', vTaskTitle: '依頼', vResultTitle: '成果', vNotesTitle: 'レビューメモ · {name}',
+      copy: 'コピー', downloadMd: 'Markdownで保存', savePdf: 'PDFで保存', del: '削除', close: '閉じる',
+      toastCopied: 'コピーしました', toastCopyFail: 'コピーできません。本文を選択してコピーしてください', confirmDelResult: 'この成果物を削除しますか？',
+      popBoss: '社長：届いた仕事を読んでスタッフに割り振ります', popReviewer: 'レビュー担当：完成した成果物を確認します', popEngine: '使用AI：{engine}', needSetup: '要設定',
+      popAssign: 'このスタッフに任せる', popEdit: '編集',
+      edDepts: '部署', edSummary: '{d}部署 · {n}', edStaff: '選択中のスタッフ', deptColor: '部署の色', deptName: '部署名', deptType: '部署の種類',
+      type_work: '一般部署', type_boss: '社長室', type_review: 'レビュー部署', bossMark: '社長',
+      addStaff: '+ スタッフ', moveUp: '上へ', moveDown: '下へ', show: '表示', delDept: '削除', addDept: '+ 部署を追加', allIn: '全員出勤', allOut: '全員退勤',
+      saveJson: 'オフィスを保存 (.json)', loadJson: '読み込む', reset: '初期状態に戻す',
+      edNote: '社長室の最初のスタッフが社長になり、仕事を割り振ります。レビュー部署のスタッフは成果物を確認します。内容はこのブラウザにだけ保存されます。',
+      fName: '名前', fRole: '仕事（1行）', fRolePh: '例：報告書の下書き', fDesc: '説明', fDescPh: 'このスタッフがどんな仕事をどう進めるか書いてください', fCall: '呼びかけ方（例文）',
+      fDept: '所属部署', fEngine: '使うAI', fFile: 'Claude Codeファイル名', fModel: 'Claude Codeモデル', mSonnet: '標準 (sonnet)', mHaiku: '軽量 (haiku) · トークン節約',
+      previewMd: 'ファイルをプレビュー', delStaff: 'スタッフを削除', engDefault: '既定に従う（{engine}）', engDemo: 'デモ（キー不要）', engCustom: 'OpenAI互換',
+      noRole: '担当業務', newStaff: '新しいスタッフ', newDept: '新しい部署', unnamedDept: '名前のない部署',
+      confirmDelDept: '「{name}」部署とスタッフ{n}人を削除しますか？', confirmDelStaff: '「{name}」を削除しますか？', confirmReset: '部署とスタッフを初期の例に戻しますか？AI接続の設定と成果物はそのまま残ります。',
+      toastReset: '初期の例に戻しました', toastFull: '1部署に置けるのは30人までです', toastMaxDept: '部署は24個まで作れます', toastSaved: 'オフィスをファイルに保存しました',
+      toastTooBig: 'ファイルが大きすぎます', toastLoaded: 'オフィスを読み込みました', toastBadFile: '読み込めないファイルです', toastNoStaff: 'ダウンロードするスタッフがいません', toastZip: 'スタッフ{n}人分のClaude Codeファイルをダウンロードしました',
+      toastLangKept: '自分で入力した内容は書いた言語のまま残しました', toastFollowOn: '作業中のスタッフを追います', toastFollowOff: '画面を固定しました', toastEmptyTask: '先に仕事を書いてください', toastStorage: 'ブラウザの保存領域がいっぱいで保存できませんでした',
+      aiTitle: 'AI接続', aiIntro: 'APIキーを入れると、スタッフが本物のAIで働きます。キーはこのブラウザから各社のサーバーへ直接送られ、このサイトやほかの場所には送られません。',
+      defEngLabel: '社長とスタッフの既定のAI', revEngLabel: 'レビュー部署が使うAI', revSame: 'スタッフと同じAI', optReviseLabel: 'レビューで修正依頼が来たら、1回直して出し直す',
+      keyLabel: 'APIキー', modelLabel: 'モデル名', baseLabel: 'アドレス (Base URL)', test: '接続テスト', showKey: '表示', hideKey: '隠す', docsLink: 'モデル一覧',
+      stReady: '使用可能', stNotSet: '未設定', testing: '確認中…', testOk: '接続しました：「{reply}」',
+      customNote: 'Ollama、LM Studio、OpenRouterなど、OpenAI形式（/chat/completions）を使うサービス用。キーが不要なら空欄のままにしてください。',
+      rememberLabel: 'キーをこのブラウザに保存する', rememberNote: 'オフにすると、再読み込みでキーが消えます。共用のパソコンではオフにしてください。',
+      costNote: 'API利用料は各社に別途かかります。1つの仕事でAIを2〜4回呼びます（割り振り、作業、レビュー、修正）。',
+      err_nokey: 'APIキーがありません。AI接続でキーを入れてください', err_nomodel: 'モデル名が空です', err_network: '接続できませんでした。インターネット接続やアドレスを確認してください（ブラウザのセキュリティ（CORS）で止められた可能性もあります）',
+      err_timeout: '応答に時間がかかりすぎたため止めました', err_aborted: '止めました', err_auth: 'キーが正しくないか、権限がありません', err_model: 'モデル名またはアドレスが見つかりません',
+      err_rate: 'リクエストが多すぎるか、利用上限を超えました', err_bad: 'リクエストの形式が正しくありません', err_http: 'AIサーバーでエラーが起きました', err_parse: '応答を読み取れませんでした',
+      err_empty: '空の応答が返りました', err_base: 'アドレスは http:// か https:// で始めてください', err_provider: '不明なAIです', err_blocked: '安全ポリシーにより応答を受け取れませんでした',
+      err_noworkers: '働くスタッフがいません。編集タブでスタッフを追加してください', err_unknown: '予期しない問題が起きました',
+      footer: 'Cloud Office · MIT License · 内容とキーはこのブラウザにだけ保存されます'
+    },
+    zh: {
+      docTitle: 'Cloud Office · AI 办公室', tagline: 'AI 员工在这里工作', companyLabel: '公司名称', defaultCompany: '我们的 AI 办公室',
+      langLabel: '语言', aiConnect: 'AI 连接', exportZip: '下载员工文件', people1: '{n} 人', peopleN: '{n} 人',
+      st_work: '工作中', st_rest: '休息', st_off: '下班', status: '状态',
+      fit: '显示全部', zoomIn: '放大', zoomOut: '缩小', follow: '跟随正在工作的员工', sound: '完成时提示音',
+      hintClick: '点击员工或部门名牌试试', floorLabel: '1F · CLOUD OFFICE', lounge: '休息区', emptyRoom: '还没有员工', emptyOffice: '还没有部门。请在“编辑”标签中添加部门。',
+      modeOne: '一项任务', modeMulti: '分别分配', multiHint: '给每位员工写不同的任务，他们会同时进行（一次最多 3 项）。',
+      rowStaff: '员工', rowTaskPh: '交给这位员工的任务', addRow: '+ 再加一人', removeRow: '删除这一行', sameAll: '把第一行复制给所有人', sendAll: '全部分配',
+      composerPh: '把任务交给老板。例如：整理下周团队会议的议程', composerHint: 'Ctrl+Enter 发送',
+      targetLabel: '负责人', assignAuto: '让老板决定', reviewLabel: '经过审核', send: '分配', stop: '全部停止', stopTask: '停止这项任务',
+      engNoteDemo: '现在是演示模式，无需密钥即可展示流程。点击连接 AI', engNote: '当前 AI：{engine}', engNoteMissing: '{engine} 需要设置。点击连接 AI',
+      tabActivity: '动态', tabResults: '成果', tabEdit: '编辑',
+      feedEmpty: '还没有动态。点击下面的示例，分配第一项任务吧。',
+      ex1: '列出下周团队会议的 5 个议题', ex2: '为新产品写 3 条宣传语', ex3: '礼貌地起草一封客户咨询的回复',
+      step_routing: '老板分配', step_working: '工作', step_review: '审核', step_done: '完成',
+      qWho: '负责：{dept} {name}', qWaiting: '等待中的任务 {n} 项', qActive: '进行中 {n} 项',
+      logQueued: '新任务：“{task}”', logRouted: '{boss} → 分配给{dept}的{name}', logRoutedNoBoss: '分配给{dept}的{name}',
+      logRouteGuess: '老板的回复里没有负责人，已按内容挑选', logRouteFallback: '分配失败，已按内容挑选：{reason}', logWaitBusy: '{name}正在处理其他任务，完成后开始',
+      logCalledIn: '已让{name}上班', logWorking: '{name}开始工作（{engine}）', logReviewing: '{name}开始审核（{engine}）',
+      logPass: '{name}：审核通过', logRevise: '{name}：要求修改', logRevised: '{name}：已按审核意见修改', logNoReviewer: '没有审核部门，未经审核直接完成',
+      logDone: '完成：“{title}”已放入成果', logStopped: '已停止：“{task}”',
+      bGot: '收到', bAssign: '{name}，拜托了', bWorking: '撰写中', bDone: '完成了！', bReviewing: '审核中', bPass: '审核通过！', bRevise: '请修改', bFixing: '修改中', bStopped: '已停止', bError: '出问题了', bWait: '马上轮到',
+      open: '打开', toastDone: '成果已送达', toastQueuedN: '已分配 {n} 项任务', toastMultiEmpty: '请至少写一项任务', toastRowAdded: '已把{name}加入分别分配',
+      resultsEmpty: '完成的成果会保存在这里，可以保存为 Markdown 或 PDF。', untitled: '无标题',
+      vPass: '审核通过', vRevise: '要求修改', vRevised: '已修改', vNone: '未审核',
+      vMeta: '{dept} {name} · {time} · {engine}', vTaskTitle: '任务', vResultTitle: '成果', vNotesTitle: '审核意见 · {name}',
+      copy: '复制', downloadMd: '保存 Markdown', savePdf: '保存为 PDF', del: '删除', close: '关闭',
+      toastCopied: '已复制', toastCopyFail: '无法复制，请手动选中正文复制', confirmDelResult: '删除这份成果吗？',
+      popBoss: '老板：阅读收到的任务并分配给员工', popReviewer: '审核员：检查完成的成果', popEngine: '使用 AI：{engine}', needSetup: '需要设置',
+      popAssign: '把任务交给这位员工', popEdit: '编辑',
+      edDepts: '部门', edSummary: '{d} 个部门 · {n}', edStaff: '已选员工', deptColor: '部门颜色', deptName: '部门名称', deptType: '部门类型',
+      type_work: '普通部门', type_boss: '老板办公室', type_review: '审核部门', bossMark: '老板',
+      addStaff: '+ 员工', moveUp: '上移', moveDown: '下移', show: '查看', delDept: '删除', addDept: '+ 添加部门', allIn: '全员上班', allOut: '全员下班',
+      saveJson: '保存办公室 (.json)', loadJson: '导入', reset: '恢复初始',
+      edNote: '老板办公室的第一位员工就是老板，负责分配任务。审核部门的员工负责检查成果。内容只保存在此浏览器中。',
+      fName: '名字', fRole: '职责（一行）', fRolePh: '例如：报告初稿', fDesc: '说明', fDescPh: '写下这位员工做什么、怎么做', fCall: '怎么称呼（示例）',
+      fDept: '所属部门', fEngine: '使用的 AI', fFile: 'Claude Code 文件名', fModel: 'Claude Code 模型', mSonnet: '标准 (sonnet)', mHaiku: '轻量 (haiku) · 节省 token',
+      previewMd: '预览文件', delStaff: '删除员工', engDefault: '使用默认（{engine}）', engDemo: '演示（无需密钥）', engCustom: 'OpenAI 兼容',
+      noRole: '负责工作', newStaff: '新员工', newDept: '新部门', unnamedDept: '未命名部门',
+      confirmDelDept: '删除“{name}”部门及其 {n} 名员工吗？', confirmDelStaff: '删除“{name}”吗？', confirmReset: '把部门和员工恢复为初始示例吗？AI 连接设置和成果会保留。',
+      toastReset: '已恢复初始示例', toastFull: '一个部门最多 30 人', toastMaxDept: '最多可以建 24 个部门', toastSaved: '已把办公室保存为文件',
+      toastTooBig: '文件太大', toastLoaded: '已导入办公室', toastBadFile: '无法导入这个文件', toastNoStaff: '没有可下载的员工', toastZip: '已下载 {n} 名员工的 Claude Code 文件',
+      toastLangKept: '你自己输入的内容保留原来的语言', toastFollowOn: '跟随正在工作的员工', toastFollowOff: '画面已固定', toastEmptyTask: '请先写下任务', toastStorage: '浏览器存储空间已满，未能保存',
+      aiTitle: 'AI 连接', aiIntro: '填入 API 密钥后，员工会用真正的 AI 工作。密钥只会从此浏览器直接发送到对应的服务商，不会发送到本站或其他地方。',
+      defEngLabel: '老板和员工的默认 AI', revEngLabel: '审核部门使用的 AI', revSame: '与员工相同', optReviseLabel: '审核要求修改时，修改一次后重新提交',
+      keyLabel: 'API 密钥', modelLabel: '模型名称', baseLabel: '地址 (Base URL)', test: '测试连接', showKey: '显示', hideKey: '隐藏', docsLink: '模型列表',
+      stReady: '可用', stNotSet: '未设置', testing: '检查中…', testOk: '已连接：“{reply}”',
+      customNote: '适用于 Ollama、LM Studio、OpenRouter 等使用 OpenAI 格式（/chat/completions）的服务。不需要密钥就留空。',
+      rememberLabel: '在此浏览器中保存密钥', rememberNote: '关闭时，刷新页面会清除密钥。在共用电脑上请关闭。',
+      costNote: 'API 费用由各服务商另行收取。一项任务会调用 AI 2 到 4 次（分配、工作、审核、修改）。',
+      err_nokey: '没有 API 密钥，请在 AI 连接中填写', err_nomodel: '模型名称为空', err_network: '无法连接。请检查网络或地址（也可能被浏览器安全策略 CORS 拦截）',
+      err_timeout: '响应时间太长，已停止', err_aborted: '已停止', err_auth: '密钥不正确或没有权限', err_model: '找不到该模型名称或地址',
+      err_rate: '请求太多或超出使用额度', err_bad: '请求格式不正确', err_http: 'AI 服务器出错', err_parse: '无法读取响应',
+      err_empty: '收到空的回复', err_base: '地址必须以 http:// 或 https:// 开头', err_provider: '未知的 AI', err_blocked: '因安全策略未能收到回复',
+      err_noworkers: '没有可以工作的员工。请在“编辑”标签中添加员工', err_unknown: '发生了意外问题',
+      footer: 'Cloud Office · MIT License · 内容和密钥只保存在此浏览器中'
+    },
+    pt: {
+      docTitle: 'Cloud Office · escritório de IA', tagline: 'Um escritório onde a equipe de IA trabalha', companyLabel: 'Nome da empresa', defaultCompany: 'Nosso Escritório de IA',
+      langLabel: 'Idioma', aiConnect: 'Conexões de IA', exportZip: 'Baixar arquivos da equipe', people1: '1 pessoa', peopleN: '{n} pessoas',
+      st_work: 'Trabalhando', st_rest: 'Pausa', st_off: 'Fora', status: 'Status',
+      fit: 'Ver tudo', zoomIn: 'Aproximar', zoomOut: 'Afastar', follow: 'Seguir quem está trabalhando', sound: 'Som ao concluir',
+      hintClick: 'Clique em alguém da equipe ou na placa de uma sala', floorLabel: '1F · CLOUD OFFICE', lounge: 'Lounge', emptyRoom: 'Ainda sem equipe', emptyOffice: 'Ainda não há departamentos. Adicione um na aba Editar.',
+      modeOne: 'Uma tarefa', modeMulti: 'Uma para cada', multiHint: 'Escreva uma tarefa diferente para cada pessoa e elas trabalham ao mesmo tempo (até 3 por vez).',
+      rowStaff: 'Pessoa', rowTaskPh: 'Tarefa para esta pessoa', addRow: '+ Mais uma pessoa', removeRow: 'Remover esta linha', sameAll: 'Copiar a primeira tarefa para todos', sendAll: 'Atribuir todas',
+      composerPh: 'Passe uma tarefa ao chefe. Ex.: monte a pauta da reunião de equipe da semana que vem', composerHint: 'Ctrl+Enter para enviar',
+      targetLabel: 'Responsável', assignAuto: 'O chefe decide', reviewLabel: 'Enviar para revisão', send: 'Atribuir', stop: 'Parar tudo', stopTask: 'Parar esta tarefa',
+      engNoteDemo: 'Modo demonstração: mostra o fluxo sem chave. Clique para conectar uma IA', engNote: 'IA: {engine}', engNoteMissing: '{engine} precisa de configuração. Clique para conectar',
+      tabActivity: 'Atividade', tabResults: 'Resultados', tabEdit: 'Editar',
+      feedEmpty: 'Nada aconteceu ainda. Clique em um exemplo abaixo para passar a primeira tarefa.',
+      ex1: 'Liste 5 pontos de pauta para a reunião de equipe da semana que vem', ex2: 'Escreva 3 slogans para o nosso novo produto', ex3: 'Escreva uma resposta educada para a dúvida de um cliente',
+      step_routing: 'Chefe atribui', step_working: 'Trabalho', step_review: 'Revisão', step_done: 'Pronto',
+      qWho: '{name} · {dept}', qWaiting: '{n} tarefa(s) na fila', qActive: '{n} em andamento',
+      logQueued: 'Nova tarefa: "{task}"', logRouted: '{boss} passou para {name} ({dept})', logRoutedNoBoss: 'Atribuída a {name} ({dept})',
+      logRouteGuess: 'A resposta do chefe não citou ninguém, então a pessoa foi escolhida pelo assunto', logRouteFallback: 'A atribuição falhou; escolhida pelo assunto: {reason}', logWaitBusy: '{name} está ocupado(a) e começa quando terminar a tarefa atual',
+      logCalledIn: '{name} foi chamado(a) para trabalhar', logWorking: '{name} começou a trabalhar ({engine})', logReviewing: '{name} começou a revisar ({engine})',
+      logPass: '{name}: aprovado', logRevise: '{name}: pediu ajustes', logRevised: '{name}: ajustou após a revisão', logNoReviewer: 'Não há departamento de revisão; terminou sem revisão',
+      logDone: 'Pronto: "{title}" está em Resultados', logStopped: 'Parada: "{task}"',
+      bGot: 'Recebido', bAssign: '{name}, por favor', bWorking: 'Escrevendo', bDone: 'Pronto!', bReviewing: 'Revisando', bPass: 'Aprovado!', bRevise: 'Precisa ajustar', bFixing: 'Ajustando', bStopped: 'Parado', bError: 'Deu problema', bWait: 'Próximo da fila',
+      open: 'Abrir', toastDone: 'Chegou um resultado em Resultados', toastQueuedN: '{n} tarefa(s) atribuída(s)', toastMultiEmpty: 'Escreva pelo menos uma tarefa', toastRowAdded: '{name} adicionado(a) em Uma para cada',
+      resultsEmpty: 'Os resultados prontos ficam aqui. Salve qualquer um em Markdown ou PDF.', untitled: 'Sem título',
+      vPass: 'Aprovado', vRevise: 'Ajustes pedidos', vRevised: 'Ajustado', vNone: 'Sem revisão',
+      vMeta: '{name} · {dept} · {time} · {engine}', vTaskTitle: 'Tarefa', vResultTitle: 'Resultado', vNotesTitle: 'Notas da revisão · {name}',
+      copy: 'Copiar', downloadMd: 'Salvar Markdown', savePdf: 'Salvar como PDF', del: 'Excluir', close: 'Fechar',
+      toastCopied: 'Copiado', toastCopyFail: 'Não foi possível copiar aqui. Selecione o texto e copie manualmente', confirmDelResult: 'Excluir este resultado?',
+      popBoss: 'Chefe: lê cada tarefa e passa para a pessoa certa', popReviewer: 'Revisor(a): confere o trabalho pronto', popEngine: 'IA: {engine}', needSetup: 'precisa configurar',
+      popAssign: 'Passar uma tarefa a esta pessoa', popEdit: 'Editar',
+      edDepts: 'Departamentos', edSummary: '{d} departamentos · {n}', edStaff: 'Pessoa selecionada', deptColor: 'Cor do departamento', deptName: 'Nome do departamento', deptType: 'Tipo de departamento',
+      type_work: 'Equipe', type_boss: 'Sala do chefe', type_review: 'Revisão', bossMark: 'chefe',
+      addStaff: '+ Pessoa', moveUp: 'Subir', moveDown: 'Descer', show: 'Ver', delDept: 'Excluir', addDept: '+ Adicionar departamento', allIn: 'Todos trabalhando', allOut: 'Todos fora',
+      saveJson: 'Salvar escritório (.json)', loadJson: 'Carregar', reset: 'Voltar ao exemplo',
+      edNote: 'A primeira pessoa da sala do chefe é o chefe e distribui as tarefas. A equipe de revisão confere os resultados. Tudo fica salvo só neste navegador.',
+      fName: 'Nome', fRole: 'Função (uma linha)', fRolePh: 'Ex.: rascunhos de relatório', fDesc: 'Descrição', fDescPh: 'O que esta pessoa faz e como?', fCall: 'Como chamar (frase de exemplo)',
+      fDept: 'Departamento', fEngine: 'IA a usar', fFile: 'Nome do arquivo no Claude Code', fModel: 'Modelo no Claude Code', mSonnet: 'Padrão (sonnet)', mHaiku: 'Leve (haiku) · economiza tokens',
+      previewMd: 'Ver arquivo', delStaff: 'Excluir pessoa', engDefault: 'Usar o padrão ({engine})', engDemo: 'Demonstração (sem chave)', engCustom: 'Compatível com OpenAI',
+      noRole: 'Função', newStaff: 'Nova pessoa', newDept: 'Novo departamento', unnamedDept: 'Departamento sem nome',
+      confirmDelDept: 'Excluir o departamento "{name}" e suas {n} pessoas?', confirmDelStaff: 'Excluir "{name}"?', confirmReset: 'Voltar departamentos e equipe ao exemplo? As conexões de IA e os resultados continuam.',
+      toastReset: 'Voltou ao exemplo', toastFull: 'Um departamento comporta até 30 pessoas', toastMaxDept: 'Você pode ter até 24 departamentos', toastSaved: 'Escritório salvo em arquivo',
+      toastTooBig: 'Arquivo grande demais', toastLoaded: 'Escritório carregado', toastBadFile: 'Não foi possível carregar este arquivo', toastNoStaff: 'Não há ninguém para baixar', toastZip: 'Arquivos do Claude Code baixados para {n} pessoas',
+      toastLangKept: 'O texto que você escreveu continua no idioma original', toastFollowOn: 'Seguindo quem está trabalhando', toastFollowOff: 'Câmera parada', toastEmptyTask: 'Escreva uma tarefa primeiro', toastStorage: 'O armazenamento do navegador está cheio; não foi salvo',
+      aiTitle: 'Conexões de IA', aiIntro: 'Adicione uma chave de API e a equipe trabalha com uma IA de verdade. A chave vai direto deste navegador para o provedor, nunca para este site ou outro lugar.',
+      defEngLabel: 'IA padrão do chefe e da equipe', revEngLabel: 'IA do departamento de revisão', revSame: 'A mesma da equipe', optReviseLabel: 'Se a revisão pedir ajustes, refazer uma vez',
+      keyLabel: 'Chave de API', modelLabel: 'Nome do modelo', baseLabel: 'Endereço (Base URL)', test: 'Testar', showKey: 'Mostrar', hideKey: 'Ocultar', docsLink: 'Lista de modelos',
+      stReady: 'Pronto', stNotSet: 'Não configurado', testing: 'Verificando…', testOk: 'Conectado: "{reply}"',
+      customNote: 'Para serviços no formato da OpenAI (/chat/completions), como Ollama, LM Studio ou OpenRouter. Deixe a chave vazia se não precisar.',
+      rememberLabel: 'Lembrar as chaves neste navegador', rememberNote: 'Desligado, as chaves somem ao recarregar. Desligue em computadores compartilhados.',
+      costNote: 'O uso da API é cobrado por cada provedor. Cada tarefa chama a IA de 2 a 4 vezes (atribuir, trabalhar, revisar, ajustar).',
+      err_nokey: 'Sem chave de API. Adicione uma em Conexões de IA', err_nomodel: 'O nome do modelo está vazio', err_network: 'Não foi possível conectar. Verifique a internet ou o endereço (o navegador também pode ter bloqueado por segurança, CORS)',
+      err_timeout: 'A resposta demorou demais e foi interrompida', err_aborted: 'Parado', err_auth: 'A chave está errada ou sem acesso', err_model: 'O nome do modelo ou o endereço não foi encontrado',
+      err_rate: 'Muitas solicitações ou limite de uso atingido', err_bad: 'A solicitação não foi aceita', err_http: 'O servidor da IA retornou um erro', err_parse: 'Não foi possível ler a resposta',
+      err_empty: 'A resposta veio vazia', err_base: 'O endereço deve começar com http:// ou https://', err_provider: 'Provedor de IA desconhecido', err_blocked: 'A resposta foi bloqueada por uma política de segurança',
+      err_noworkers: 'Não há ninguém para fazer o trabalho. Adicione pessoas na aba Editar', err_unknown: 'Algo inesperado deu errado',
+      footer: 'Cloud Office · MIT License · Seu conteúdo e suas chaves ficam neste navegador'
+    },
+    id: {
+      docTitle: 'Cloud Office · kantor AI', tagline: 'Kantor tempat staf AI bekerja', companyLabel: 'Nama perusahaan', defaultCompany: 'Kantor AI Kami',
+      langLabel: 'Bahasa', aiConnect: 'Koneksi AI', exportZip: 'Unduh file staf', people1: '{n} orang', peopleN: '{n} orang',
+      st_work: 'Bekerja', st_rest: 'Istirahat', st_off: 'Pulang', status: 'Status',
+      fit: 'Lihat semua', zoomIn: 'Perbesar', zoomOut: 'Perkecil', follow: 'Ikuti staf yang sedang bekerja', sound: 'Bunyi saat selesai',
+      hintClick: 'Klik staf atau papan nama ruangan', floorLabel: '1F · CLOUD OFFICE', lounge: 'Lounge', emptyRoom: 'Belum ada staf', emptyOffice: 'Belum ada departemen. Tambahkan di tab Edit.',
+      modeOne: 'Satu tugas', modeMulti: 'Bagi ke masing-masing', multiHint: 'Tulis tugas berbeda untuk tiap orang, mereka bekerja bersamaan (maksimal 3 sekaligus).',
+      rowStaff: 'Staf', rowTaskPh: 'Tugas untuk orang ini', addRow: '+ Tambah orang', removeRow: 'Hapus baris ini', sameAll: 'Salin tugas pertama ke semua', sendAll: 'Tugaskan semua',
+      composerPh: 'Beri bos sebuah tugas. Mis.: susun agenda rapat tim minggu depan', composerHint: 'Ctrl+Enter untuk mengirim',
+      targetLabel: 'Penanggung jawab', assignAuto: 'Biar bos yang memilih', reviewLabel: 'Kirim ke peninjauan', send: 'Tugaskan', stop: 'Hentikan semua', stopTask: 'Hentikan tugas ini',
+      engNoteDemo: 'Mode demo: menunjukkan alurnya tanpa kunci. Klik untuk menghubungkan AI', engNote: 'AI: {engine}', engNoteMissing: '{engine} perlu diatur. Klik untuk menghubungkan',
+      tabActivity: 'Aktivitas', tabResults: 'Hasil', tabEdit: 'Edit',
+      feedEmpty: 'Belum ada aktivitas. Klik contoh di bawah untuk memberi tugas pertama.',
+      ex1: 'Buat 5 butir agenda rapat tim minggu depan', ex2: 'Tulis 3 tagline untuk produk baru kami', ex3: 'Buat draf balasan sopan untuk pertanyaan pelanggan',
+      step_routing: 'Bos menugaskan', step_working: 'Kerja', step_review: 'Tinjau', step_done: 'Selesai',
+      qWho: '{name} · {dept}', qWaiting: '{n} tugas menunggu', qActive: '{n} sedang berjalan',
+      logQueued: 'Tugas baru: "{task}"', logRouted: '{boss} menugaskan ke {name} ({dept})', logRoutedNoBoss: 'Ditugaskan ke {name} ({dept})',
+      logRouteGuess: 'Balasan bos tidak menyebut siapa pun, jadi staf dipilih berdasarkan topik', logRouteFallback: 'Penugasan gagal, dipilih berdasarkan topik: {reason}', logWaitBusy: '{name} sedang sibuk dan akan mulai setelah tugas sekarang selesai',
+      logCalledIn: '{name} dipanggil untuk bekerja', logWorking: '{name} mulai bekerja ({engine})', logReviewing: '{name} mulai meninjau ({engine})',
+      logPass: '{name}: disetujui', logRevise: '{name}: minta perbaikan', logRevised: '{name}: sudah diperbaiki sesuai tinjauan', logNoReviewer: 'Tidak ada departemen peninjau, jadi selesai tanpa tinjauan',
+      logDone: 'Selesai: "{title}" ada di Hasil', logStopped: 'Dihentikan: "{task}"',
+      bGot: 'Diterima', bAssign: '{name}, tolong ya', bWorking: 'Menulis', bDone: 'Selesai!', bReviewing: 'Meninjau', bPass: 'Disetujui!', bRevise: 'Perlu perbaikan', bFixing: 'Memperbaiki', bStopped: 'Dihentikan', bError: 'Ada masalah', bWait: 'Antre berikutnya',
+      open: 'Buka', toastDone: 'Sebuah hasil masuk ke Hasil', toastQueuedN: '{n} tugas diberikan', toastMultiEmpty: 'Tulis minimal satu tugas', toastRowAdded: '{name} ditambahkan ke Bagi ke masing-masing',
+      resultsEmpty: 'Hasil yang selesai terkumpul di sini. Simpan sebagai Markdown atau PDF.', untitled: 'Tanpa judul',
+      vPass: 'Disetujui', vRevise: 'Minta perbaikan', vRevised: 'Diperbaiki', vNone: 'Tanpa tinjauan',
+      vMeta: '{name} · {dept} · {time} · {engine}', vTaskTitle: 'Tugas', vResultTitle: 'Hasil', vNotesTitle: 'Catatan tinjauan · {name}',
+      copy: 'Salin', downloadMd: 'Simpan Markdown', savePdf: 'Simpan sebagai PDF', del: 'Hapus', close: 'Tutup',
+      toastCopied: 'Disalin', toastCopyFail: 'Tidak bisa menyalin di sini. Pilih teksnya lalu salin sendiri', confirmDelResult: 'Hapus hasil ini?',
+      popBoss: 'Bos: membaca setiap tugas dan memberikannya ke orang yang tepat', popReviewer: 'Peninjau: memeriksa pekerjaan yang selesai', popEngine: 'AI: {engine}', needSetup: 'perlu diatur',
+      popAssign: 'Beri tugas ke orang ini', popEdit: 'Edit',
+      edDepts: 'Departemen', edSummary: '{d} departemen · {n}', edStaff: 'Staf terpilih', deptColor: 'Warna departemen', deptName: 'Nama departemen', deptType: 'Jenis departemen',
+      type_work: 'Tim', type_boss: 'Ruang bos', type_review: 'Peninjauan', bossMark: 'bos',
+      addStaff: '+ Staf', moveUp: 'Naik', moveDown: 'Turun', show: 'Lihat', delDept: 'Hapus', addDept: '+ Tambah departemen', allIn: 'Semua masuk', allOut: 'Semua pulang',
+      saveJson: 'Simpan kantor (.json)', loadJson: 'Muat', reset: 'Kembali ke contoh',
+      edNote: 'Orang pertama di ruang bos menjadi bos dan membagikan tugas. Staf peninjauan memeriksa hasil. Semua hanya disimpan di browser ini.',
+      fName: 'Nama', fRole: 'Tugas (satu baris)', fRolePh: 'Mis.: draf laporan', fDesc: 'Deskripsi', fDescPh: 'Apa yang dikerjakan orang ini, dan bagaimana?', fCall: 'Cara memanggil (contoh kalimat)',
+      fDept: 'Departemen', fEngine: 'AI yang dipakai', fFile: 'Nama file Claude Code', fModel: 'Model Claude Code', mSonnet: 'Standar (sonnet)', mHaiku: 'Ringan (haiku) · hemat token',
+      previewMd: 'Pratinjau file', delStaff: 'Hapus staf', engDefault: 'Pakai bawaan ({engine})', engDemo: 'Demo (tanpa kunci)', engCustom: 'Kompatibel OpenAI',
+      noRole: 'Tugas', newStaff: 'Staf baru', newDept: 'Departemen baru', unnamedDept: 'Departemen tanpa nama',
+      confirmDelDept: 'Hapus departemen "{name}" beserta {n} stafnya?', confirmDelStaff: 'Hapus "{name}"?', confirmReset: 'Kembalikan departemen dan staf ke contoh? Koneksi AI dan Hasil tetap ada.',
+      toastReset: 'Kembali ke contoh', toastFull: 'Satu departemen maksimal 30 staf', toastMaxDept: 'Maksimal 24 departemen', toastSaved: 'Kantor disimpan ke file',
+      toastTooBig: 'File terlalu besar', toastLoaded: 'Kantor dimuat', toastBadFile: 'File ini tidak bisa dimuat', toastNoStaff: 'Tidak ada staf untuk diunduh', toastZip: 'File Claude Code untuk {n} staf telah diunduh',
+      toastLangKept: 'Teks yang Anda tulis sendiri tetap dalam bahasa aslinya', toastFollowOn: 'Mengikuti staf yang bekerja', toastFollowOff: 'Kamera diam', toastEmptyTask: 'Tulis tugasnya dulu', toastStorage: 'Penyimpanan browser penuh, jadi tidak tersimpan',
+      aiTitle: 'Koneksi AI', aiIntro: 'Tambahkan kunci API dan staf bekerja dengan AI sungguhan. Kunci dikirim langsung dari browser ini ke penyedia itu, tidak pernah ke situs ini atau ke tempat lain.',
+      defEngLabel: 'AI bawaan untuk bos dan staf', revEngLabel: 'AI untuk departemen peninjauan', revSame: 'Sama dengan staf', optReviseLabel: 'Jika tinjauan minta perbaikan, perbaiki sekali',
+      keyLabel: 'Kunci API', modelLabel: 'Nama model', baseLabel: 'Alamat (Base URL)', test: 'Uji', showKey: 'Tampilkan', hideKey: 'Sembunyikan', docsLink: 'Daftar model',
+      stReady: 'Siap', stNotSet: 'Belum diatur', testing: 'Memeriksa…', testOk: 'Terhubung: "{reply}"',
+      customNote: 'Untuk layanan berformat OpenAI (/chat/completions), seperti Ollama, LM Studio, atau OpenRouter. Kosongkan kunci jika tidak perlu.',
+      rememberLabel: 'Ingat kunci di browser ini', rememberNote: 'Jika mati, kunci terhapus saat dimuat ulang. Matikan di komputer bersama.',
+      costNote: 'Biaya API ditagih oleh tiap penyedia. Satu tugas memanggil AI 2 sampai 4 kali (menugaskan, bekerja, meninjau, memperbaiki).',
+      err_nokey: 'Belum ada kunci API. Tambahkan di Koneksi AI', err_nomodel: 'Nama model kosong', err_network: 'Tidak bisa terhubung. Periksa internet atau alamatnya (browser juga mungkin memblokirnya karena keamanan, CORS)',
+      err_timeout: 'Balasan terlalu lama, jadi dihentikan', err_aborted: 'Dihentikan', err_auth: 'Kunci salah atau tidak punya akses', err_model: 'Nama model atau alamat tidak ditemukan',
+      err_rate: 'Terlalu banyak permintaan atau batas penggunaan tercapai', err_bad: 'Permintaan tidak diterima', err_http: 'Server AI mengembalikan galat', err_parse: 'Balasan tidak bisa dibaca',
+      err_empty: 'Balasannya kosong', err_base: 'Alamat harus diawali http:// atau https://', err_provider: 'Penyedia AI tidak dikenal', err_blocked: 'Balasan diblokir oleh kebijakan keamanan',
+      err_noworkers: 'Tidak ada yang bisa mengerjakan. Tambahkan staf di tab Edit', err_unknown: 'Terjadi masalah yang tidak terduga',
+      footer: 'Cloud Office · MIT License · Konten dan kunci Anda tetap di browser ini'
     }
   };
 
-  function staff(id, name, role, desc, call, status, model, file) {
-    return { id: id + '-' + Math.random().toString(36).slice(2, 7), name: name, role: role, desc: desc, call: call, status: status, engine: 'default', model: model, file: file };
-  }
+  /* ---------- sample office ---------- */
+  // [name, job, description, example phrase]
+  var SAMPLE = {
+    ko: {
+      company: '우리 회사 AI 사무실', d: { boss: '사장실', plan: '기획팀', mkt: '마케팅팀', dev: '개발팀', cs: '고객지원팀', review: '검토팀' },
+      s: {
+        boss: ['구름 사장', '일 나누기', '들어온 요청을 읽고 가장 알맞은 직원에게 넘깁니다.', '"사장님, 이 일 누구한테 맡기면 좋을까요?"'],
+        sched: ['일정 비서', '일정·할 일', '할 일을 우선순위와 일정표로 정리합니다.', '"이번 주 할 일을 우선순위로 정리해줘"'],
+        lead: ['기획 리더', '기획안 초안', '목표, 대상, 일정이 들어간 기획안 초안을 씁니다.', '"신규 서비스 기획안 초안 써줘"'],
+        res: ['시장 조사원', '자료 조사·비교', '경쟁사와 시장 자료를 모아 비교표로 정리합니다.', '"경쟁사 3곳을 비교표로 정리해줘"'],
+        min: ['회의록 담당', '회의 안건·회의록', '회의 안건을 뽑고 회의 내용을 결정 사항과 할 일로 줄입니다.', '"다음 주 회의 안건 뽑아줘"'],
+        copy: ['카피라이터', '광고·소개 문구', '제품 소개 문구와 광고 문구를 여러 버전으로 씁니다.', '"신제품 소개 문구 3개 써줘"'],
+        prop: ['제안서 작가', '제안서', '고객 상황에 맞춘 제안서 목차와 문장을 씁니다.', '"A사 제안서 목차 짜줘"'],
+        sns: ['SNS 담당', '게시글·일정', '게시글 초안과 올리는 일정표를 만듭니다.', '"다음 주 SNS 게시 계획 짜줘"'],
+        rev: ['코드 리뷰어', '코드 검토', '코드를 읽고 읽기 어렵거나 위험한 부분을 짚어 줍니다.', '"이 코드 리뷰해줘"'],
+        bug: ['버그 헌터', '오류 원인 찾기', '오류 메시지와 로그를 보고 원인 후보를 좁힙니다.', '"이 오류 메시지 원인 찾아줘"'],
+        doc: ['문서 담당', '설명서·README', '사용 설명서와 README 초안을 씁니다.', '"README 초안 써줘"'],
+        reply: ['답변 담당', '고객 문의 답변', '고객 문의에 예의 바른 답변 초안을 만듭니다.', '"이 문의에 답변 초안 써줘"'],
+        faq: ['FAQ 담당', '자주 묻는 질문', '반복되는 질문을 모아 FAQ 문서로 만듭니다.', '"이번 달 문의로 FAQ 만들어줘"'],
+        fact: ['사실 확인', '내용 검증', '숫자, 날짜, 이름이 맞는지 확인하고 의심 가는 부분을 짚습니다.', ''],
+        edit: ['문장 다듬기', '문장·맞춤법', '어색한 문장과 맞춤법을 확인하고 말투를 맞춥니다.', ''],
+        priv: ['개인정보 점검', '민감 정보 확인', '이름, 전화번호, 키 같은 민감한 정보가 섞였는지 봅니다.', '']
+      }
+    },
+    en: {
+      company: 'Our AI Office', d: { boss: 'Boss Office', plan: 'Planning', mkt: 'Marketing', dev: 'Engineering', cs: 'Customer Support', review: 'Review' },
+      s: {
+        boss: ['Boss Cloud', 'Task routing', 'Reads each request and hands it to the best person.', '"Boss, who should take this?"'],
+        sched: ['Scheduler', 'Schedule · to-dos', 'Turns to-dos into a prioritized schedule.', '"Sort this week\'s tasks by priority"'],
+        lead: ['Planning Lead', 'Plan drafts', 'Writes plan drafts with goals, audience and timeline.', '"Draft a plan for the new service"'],
+        res: ['Researcher', 'Research · comparison', 'Collects market data and builds comparison tables.', '"Compare three competitors in a table"'],
+        min: ['Minutes Taker', 'Agendas · minutes', 'Prepares agendas and turns meetings into decisions and action items.', '"Prepare next week\'s meeting agenda"'],
+        copy: ['Copywriter', 'Taglines · copy', 'Writes product copy and taglines in several versions.', '"Write 3 taglines for the new product"'],
+        prop: ['Proposal Writer', 'Proposals', 'Writes proposal outlines tailored to the client.', '"Outline a proposal for Company A"'],
+        sns: ['Social Media', 'Posts · calendar', 'Drafts posts and a posting calendar.', '"Plan next week\'s social posts"'],
+        rev: ['Code Reviewer', 'Code review', 'Reads code and points out risky or unclear parts.', '"Review this code"'],
+        bug: ['Bug Hunter', 'Error tracing', 'Narrows down causes from error messages and logs.', '"Find the cause of this error"'],
+        doc: ['Tech Writer', 'Guides · README', 'Writes user guides and README drafts.', '"Draft a README"'],
+        reply: ['Reply Writer', 'Customer replies', 'Drafts polite replies to customer inquiries.', '"Draft a reply to this inquiry"'],
+        faq: ['FAQ Keeper', 'FAQ', 'Collects repeated questions into an FAQ.', '"Build an FAQ from this month\'s inquiries"'],
+        fact: ['Fact Checker', 'Verification', 'Checks numbers, dates and names, and flags doubtful parts.', ''],
+        edit: ['Copy Editor', 'Style · spelling', 'Checks awkward sentences and spelling, and evens out the tone.', ''],
+        priv: ['Privacy Check', 'Sensitive data check', 'Checks whether names, phone numbers or keys slipped in.', '']
+      }
+    },
+    ja: {
+      company: 'わが社のAIオフィス', d: { boss: '社長室', plan: '企画部', mkt: 'マーケティング部', dev: '開発部', cs: 'カスタマーサポート部', review: 'レビュー部' },
+      s: {
+        boss: ['くも社長', '仕事の割り振り', '届いた依頼を読み、いちばん合うスタッフに渡します。', '「社長、この仕事は誰に任せるのがいいですか？」'],
+        sched: ['スケジュール秘書', '予定・ToDo', 'やることを優先順位とスケジュール表にまとめます。', '「今週のやることを優先順位で整理して」'],
+        lead: ['企画リーダー', '企画書の下書き', '目標、対象、日程の入った企画書の下書きを書きます。', '「新サービスの企画書の下書きを書いて」'],
+        res: ['市場リサーチャー', '調査・比較', '競合や市場の資料を集めて比較表にまとめます。', '「競合3社を比較表にまとめて」'],
+        min: ['議事録担当', '議題・議事録', '会議の議題を挙げ、会議の内容を決定事項とToDoにまとめます。', '「来週の会議の議題を挙げて」'],
+        copy: ['コピーライター', '広告・紹介コピー', '製品紹介や広告のコピーを複数パターン書きます。', '「新製品の紹介コピーを3つ書いて」'],
+        prop: ['提案書ライター', '提案書', 'お客様の状況に合わせた提案書の構成と文章を書きます。', '「A社向け提案書の目次を作って」'],
+        sns: ['SNS担当', '投稿・スケジュール', '投稿の下書きと投稿スケジュールを作ります。', '「来週のSNS投稿計画を立てて」'],
+        rev: ['コードレビュアー', 'コードレビュー', 'コードを読み、わかりにくい所や危ない所を指摘します。', '「このコードをレビューして」'],
+        bug: ['バグハンター', 'エラー原因の調査', 'エラーメッセージやログから原因の候補を絞り込みます。', '「このエラーの原因を探して」'],
+        doc: ['ドキュメント担当', '説明書・README', '使い方の説明書やREADMEの下書きを書きます。', '「READMEの下書きを書いて」'],
+        reply: ['返信担当', 'お問い合わせ対応', 'お客様の問い合わせに丁寧な返信案を作ります。', '「この問い合わせへの返信案を書いて」'],
+        faq: ['FAQ担当', 'よくある質問', '繰り返し来る質問を集めてFAQにまとめます。', '「今月の問い合わせからFAQを作って」'],
+        fact: ['ファクトチェック', '内容の検証', '数字、日付、名前が正しいか確認し、怪しい所を指摘します。', ''],
+        edit: ['文章校正', '文章・表記', 'ぎこちない文や表記ゆれを確認し、トーンをそろえます。', ''],
+        priv: ['個人情報チェック', '機密情報の確認', '名前、電話番号、キーなどの機密情報が混ざっていないか確認します。', '']
+      }
+    },
+    zh: {
+      company: '我们的 AI 办公室', d: { boss: '老板办公室', plan: '策划部', mkt: '市场部', dev: '研发部', cs: '客服部', review: '审核部' },
+      s: {
+        boss: ['云老板', '分配任务', '阅读收到的请求，交给最合适的员工。', '“老板，这件事交给谁比较好？”'],
+        sched: ['日程秘书', '日程·待办', '把待办事项整理成优先级和日程表。', '“按优先级整理本周待办”'],
+        lead: ['策划组长', '策划案初稿', '撰写包含目标、对象和时间安排的策划案初稿。', '“写一份新服务的策划案初稿”'],
+        res: ['市场调研员', '调研·对比', '收集竞品和市场资料，整理成对比表。', '“把 3 家竞品整理成对比表”'],
+        min: ['会议记录员', '议程·纪要', '列出会议议程，把会议内容整理成决定事项和待办。', '“列出下周会议的议程”'],
+        copy: ['文案', '广告·介绍文案', '为产品写多个版本的介绍和广告文案。', '“为新产品写 3 条介绍文案”'],
+        prop: ['方案撰写', '方案书', '根据客户情况撰写方案目录和正文。', '“为 A 公司拟一份方案目录”'],
+        sns: ['社媒运营', '帖子·排期', '撰写帖子初稿并制定发布排期。', '“制定下周的社媒发布计划”'],
+        rev: ['代码审查员', '代码审查', '阅读代码，指出难懂或有风险的地方。', '“审查这段代码”'],
+        bug: ['Bug 猎人', '排查错误', '根据错误信息和日志缩小原因范围。', '“找出这个错误的原因”'],
+        doc: ['文档专员', '说明书·README', '撰写使用说明和 README 初稿。', '“写一份 README 初稿”'],
+        reply: ['回复专员', '客户咨询回复', '为客户咨询起草礼貌的回复。', '“为这条咨询起草回复”'],
+        faq: ['FAQ 专员', '常见问题', '把反复出现的问题整理成 FAQ。', '“用本月的咨询做一份 FAQ”'],
+        fact: ['事实核查', '内容核实', '核对数字、日期和名字，指出可疑之处。', ''],
+        edit: ['文字润色', '文字·错别字', '检查不通顺的句子和错别字，统一语气。', ''],
+        priv: ['隐私检查', '敏感信息检查', '检查是否混入姓名、电话号码、密钥等敏感信息。', '']
+      }
+    },
+    pt: {
+      company: 'Nosso Escritório de IA', d: { boss: 'Sala do Chefe', plan: 'Planejamento', mkt: 'Marketing', dev: 'Engenharia', cs: 'Atendimento', review: 'Revisão' },
+      s: {
+        boss: ['Chefe Nuvem', 'Distribuir tarefas', 'Lê cada pedido e passa para a pessoa mais indicada.', '"Chefe, quem deve cuidar disso?"'],
+        sched: ['Agenda', 'Agenda · pendências', 'Transforma pendências em uma agenda com prioridades.', '"Organize as tarefas desta semana por prioridade"'],
+        lead: ['Líder de Planejamento', 'Rascunhos de plano', 'Escreve rascunhos de plano com objetivo, público e prazos.', '"Faça um rascunho de plano para o novo serviço"'],
+        res: ['Pesquisador(a)', 'Pesquisa · comparação', 'Reúne dados de mercado e monta tabelas comparativas.', '"Compare três concorrentes em uma tabela"'],
+        min: ['Atas', 'Pautas · atas', 'Prepara pautas e resume reuniões em decisões e próximos passos.', '"Prepare a pauta da reunião da semana que vem"'],
+        copy: ['Redator(a)', 'Slogans · textos', 'Escreve textos e slogans de produto em várias versões.', '"Escreva 3 slogans para o novo produto"'],
+        prop: ['Propostas', 'Propostas comerciais', 'Monta estruturas de proposta sob medida para o cliente.', '"Monte a estrutura de uma proposta para a Empresa A"'],
+        sns: ['Redes Sociais', 'Posts · calendário', 'Rascunha posts e um calendário de publicações.', '"Planeje os posts da semana que vem"'],
+        rev: ['Revisor(a) de Código', 'Revisão de código', 'Lê o código e aponta trechos confusos ou arriscados.', '"Revise este código"'],
+        bug: ['Caçador(a) de Bugs', 'Rastrear erros', 'Estreita as causas a partir de mensagens de erro e logs.', '"Ache a causa deste erro"'],
+        doc: ['Documentação', 'Guias · README', 'Escreve guias de uso e rascunhos de README.', '"Faça um rascunho de README"'],
+        reply: ['Respostas', 'Respostas a clientes', 'Rascunha respostas educadas para dúvidas de clientes.', '"Rascunhe uma resposta para esta dúvida"'],
+        faq: ['FAQ', 'Perguntas frequentes', 'Junta perguntas repetidas em um FAQ.', '"Monte um FAQ com as dúvidas deste mês"'],
+        fact: ['Checagem', 'Verificação', 'Confere números, datas e nomes e aponta o que parece duvidoso.', ''],
+        edit: ['Revisão de Texto', 'Estilo · ortografia', 'Confere frases estranhas e ortografia e uniformiza o tom.', ''],
+        priv: ['Privacidade', 'Dados sensíveis', 'Verifica se nomes, telefones ou chaves vazaram no texto.', '']
+      }
+    },
+    id: {
+      company: 'Kantor AI Kami', d: { boss: 'Ruang Bos', plan: 'Perencanaan', mkt: 'Pemasaran', dev: 'Teknik', cs: 'Layanan Pelanggan', review: 'Peninjauan' },
+      s: {
+        boss: ['Bos Awan', 'Membagi tugas', 'Membaca setiap permintaan dan memberikannya ke orang yang paling cocok.', '"Bos, siapa yang sebaiknya mengerjakan ini?"'],
+        sched: ['Sekretaris Jadwal', 'Jadwal · to-do', 'Menyusun to-do menjadi jadwal berdasarkan prioritas.', '"Urutkan tugas minggu ini berdasarkan prioritas"'],
+        lead: ['Ketua Perencanaan', 'Draf rencana', 'Menulis draf rencana berisi tujuan, sasaran, dan jadwal.', '"Buat draf rencana untuk layanan baru"'],
+        res: ['Peneliti Pasar', 'Riset · perbandingan', 'Mengumpulkan data pasar dan menyusun tabel perbandingan.', '"Bandingkan tiga pesaing dalam tabel"'],
+        min: ['Notulis', 'Agenda · notulen', 'Menyiapkan agenda dan merangkum rapat jadi keputusan dan tindak lanjut.', '"Siapkan agenda rapat minggu depan"'],
+        copy: ['Copywriter', 'Tagline · teks promosi', 'Menulis teks produk dan tagline dalam beberapa versi.', '"Tulis 3 tagline untuk produk baru"'],
+        prop: ['Penulis Proposal', 'Proposal', 'Menyusun kerangka proposal sesuai kebutuhan klien.', '"Susun kerangka proposal untuk Perusahaan A"'],
+        sns: ['Media Sosial', 'Postingan · kalender', 'Membuat draf postingan dan kalender unggahan.', '"Rencanakan postingan minggu depan"'],
+        rev: ['Peninjau Kode', 'Tinjauan kode', 'Membaca kode dan menunjukkan bagian yang membingungkan atau berisiko.', '"Tinjau kode ini"'],
+        bug: ['Pemburu Bug', 'Melacak galat', 'Mempersempit penyebab dari pesan galat dan log.', '"Cari penyebab galat ini"'],
+        doc: ['Penulis Dokumen', 'Panduan · README', 'Menulis panduan penggunaan dan draf README.', '"Buat draf README"'],
+        reply: ['Penjawab Pesan', 'Balasan pelanggan', 'Membuat draf balasan sopan untuk pertanyaan pelanggan.', '"Buat draf balasan untuk pertanyaan ini"'],
+        faq: ['Pengelola FAQ', 'Pertanyaan umum', 'Mengumpulkan pertanyaan berulang menjadi FAQ.', '"Buat FAQ dari pertanyaan bulan ini"'],
+        fact: ['Pemeriksa Fakta', 'Verifikasi', 'Memeriksa angka, tanggal, dan nama, lalu menandai bagian yang meragukan.', ''],
+        edit: ['Penyunting', 'Gaya · ejaan', 'Memeriksa kalimat janggal dan ejaan, serta menyamakan nada.', ''],
+        priv: ['Cek Privasi', 'Data sensitif', 'Memeriksa apakah nama, nomor telepon, atau kunci ikut tercantum.', '']
+      }
+    }
+  };
+  // which department each staff member starts in, with status, Claude Code model and file name
+  var LAYOUT = [
+    ['boss', '#4F6D8F', 'boss', [['boss', 'work', 'sonnet', 'boss'], ['sched', 'rest', 'haiku', 'scheduler']]],
+    ['plan', '#5C8D89', 'work', [['lead', 'work', 'sonnet', 'planner'], ['res', 'work', 'sonnet', 'researcher'], ['min', 'work', 'haiku', 'minutes']]],
+    ['mkt', '#C27C5E', 'work', [['copy', 'work', 'haiku', 'copywriter'], ['prop', 'work', 'sonnet', 'proposal-writer'], ['sns', 'rest', 'haiku', 'social']]],
+    ['dev', '#8A7BB8', 'work', [['rev', 'work', 'sonnet', 'code-reviewer'], ['bug', 'work', 'sonnet', 'bug-hunter'], ['doc', 'off', 'haiku', 'tech-writer']]],
+    ['cs', '#C9A24B', 'work', [['reply', 'work', 'haiku', 'support-reply'], ['faq', 'rest', 'haiku', 'faq']]],
+    ['review', '#B76E87', 'review', [['fact', 'work', 'sonnet', 'fact-checker'], ['edit', 'work', 'haiku', 'copy-editor'], ['priv', 'rest', 'sonnet', 'privacy-check']]]
+  ];
   CO.sample = function (lang) {
-    var en = lang === 'en';
-    function P(ko, e) { return en ? e : ko; }
+    var T = SAMPLE[lang] || SAMPLE.en;
     return {
-      company: P('우리 회사 AI 사무실', 'Our AI Office'),
-      depts: [
-        { id: 'd-boss', name: P('사장실', 'Boss Office'), color: '#4F6D8F', type: 'boss', staff: [
-          staff('boss', P('구름 사장', 'Boss Cloud'), P('일 나누기', 'Task routing'), P('들어온 요청을 읽고 가장 알맞은 직원에게 넘깁니다.', 'Reads each request and hands it to the best person.'), P('"사장님, 이 일 누구한테 맡기면 좋을까요?"', '"Boss, who should take this?"'), 'work', 'sonnet', 'boss'),
-          staff('sched', P('일정 비서', 'Scheduler'), P('일정·할 일', 'Schedule · to-dos'), P('할 일을 우선순위와 일정표로 정리합니다.', 'Turns to-dos into a prioritized schedule.'), P('"이번 주 할 일을 우선순위로 정리해줘"', '"Sort this week\'s tasks by priority"'), 'rest', 'haiku', 'scheduler')] },
-        { id: 'd-plan', name: P('기획팀', 'Planning'), color: '#5C8D89', type: 'work', staff: [
-          staff('lead', P('기획 리더', 'Planning Lead'), P('기획안 초안', 'Plan drafts'), P('목표, 대상, 일정이 들어간 기획안 초안을 씁니다.', 'Writes plan drafts with goals, audience and timeline.'), P('"신규 서비스 기획안 초안 써줘"', '"Draft a plan for the new service"'), 'work', 'sonnet', 'planner'),
-          staff('res', P('시장 조사원', 'Researcher'), P('자료 조사·비교', 'Research · comparison'), P('경쟁사와 시장 자료를 모아 비교표로 정리합니다.', 'Collects market data and builds comparison tables.'), P('"경쟁사 3곳을 비교표로 정리해줘"', '"Compare three competitors in a table"'), 'work', 'sonnet', 'researcher'),
-          staff('min', P('회의록 담당', 'Minutes Taker'), P('회의 안건·회의록', 'Agendas · minutes'), P('회의 안건을 뽑고 회의 내용을 결정 사항과 할 일로 줄입니다.', 'Prepares agendas and turns meetings into decisions and action items.'), P('"다음 주 회의 안건 뽑아줘"', '"Prepare next week\'s meeting agenda"'), 'work', 'haiku', 'minutes')] },
-        { id: 'd-mkt', name: P('마케팅팀', 'Marketing'), color: '#C27C5E', type: 'work', staff: [
-          staff('copy', P('카피라이터', 'Copywriter'), P('광고·소개 문구', 'Taglines · copy'), P('제품 소개 문구와 광고 문구를 여러 버전으로 씁니다.', 'Writes product copy and taglines in several versions.'), P('"신제품 소개 문구 3개 써줘"', '"Write 3 taglines for the new product"'), 'work', 'haiku', 'copywriter'),
-          staff('prop', P('제안서 작가', 'Proposal Writer'), P('제안서', 'Proposals'), P('고객 상황에 맞춘 제안서 목차와 문장을 씁니다.', 'Writes proposal outlines tailored to the client.'), P('"A사 제안서 목차 짜줘"', '"Outline a proposal for Company A"'), 'work', 'sonnet', 'proposal-writer'),
-          staff('sns', P('SNS 담당', 'Social Media'), P('게시글·일정', 'Posts · calendar'), P('게시글 초안과 올리는 일정표를 만듭니다.', 'Drafts posts and a posting calendar.'), P('"다음 주 SNS 게시 계획 짜줘"', '"Plan next week\'s social posts"'), 'rest', 'haiku', 'social')] },
-        { id: 'd-dev', name: P('개발팀', 'Engineering'), color: '#8A7BB8', type: 'work', staff: [
-          staff('rev', P('코드 리뷰어', 'Code Reviewer'), P('코드 검토', 'Code review'), P('코드를 읽고 읽기 어렵거나 위험한 부분을 짚어 줍니다.', 'Reads code and points out risky or unclear parts.'), P('"이 코드 리뷰해줘"', '"Review this code"'), 'work', 'sonnet', 'code-reviewer'),
-          staff('bug', P('버그 헌터', 'Bug Hunter'), P('오류 원인 찾기', 'Error tracing'), P('오류 메시지와 로그를 보고 원인 후보를 좁힙니다.', 'Narrows down causes from error messages and logs.'), P('"이 오류 메시지 원인 찾아줘"', '"Find the cause of this error"'), 'work', 'sonnet', 'bug-hunter'),
-          staff('doc', P('문서 담당', 'Tech Writer'), P('설명서·README', 'Guides · README'), P('사용 설명서와 README 초안을 씁니다.', 'Writes user guides and README drafts.'), P('"README 초안 써줘"', '"Draft a README"'), 'off', 'haiku', 'tech-writer')] },
-        { id: 'd-cs', name: P('고객지원팀', 'Customer Support'), color: '#C9A24B', type: 'work', staff: [
-          staff('reply', P('답변 담당', 'Reply Writer'), P('고객 문의 답변', 'Customer replies'), P('고객 문의에 예의 바른 답변 초안을 만듭니다.', 'Drafts polite replies to customer inquiries.'), P('"이 문의에 답변 초안 써줘"', '"Draft a reply to this inquiry"'), 'work', 'haiku', 'support-reply'),
-          staff('faq', P('FAQ 담당', 'FAQ Keeper'), P('자주 묻는 질문', 'FAQ'), P('반복되는 질문을 모아 FAQ 문서로 만듭니다.', 'Collects repeated questions into an FAQ.'), P('"이번 달 문의로 FAQ 만들어줘"', '"Build an FAQ from this month\'s inquiries"'), 'rest', 'haiku', 'faq')] },
-        { id: 'd-review', name: P('검토팀', 'Review'), color: '#B76E87', type: 'review', staff: [
-          staff('fact', P('사실 확인', 'Fact Checker'), P('내용 검증', 'Verification'), P('숫자, 날짜, 이름이 맞는지 확인하고 의심 가는 부분을 짚습니다.', 'Checks numbers, dates and names, and flags doubtful parts.'), '', 'work', 'sonnet', 'fact-checker'),
-          staff('edit', P('문장 다듬기', 'Copy Editor'), P('문장·맞춤법', 'Style · spelling'), P('어색한 문장과 맞춤법을 확인하고 말투를 맞춥니다.', 'Checks awkward sentences and spelling, and evens out the tone.'), '', 'work', 'haiku', 'copy-editor'),
-          staff('priv', P('개인정보 점검', 'Privacy Check'), P('민감 정보 확인', 'Sensitive data check'), P('이름, 전화번호, 키 같은 민감한 정보가 섞였는지 봅니다.', 'Checks whether names, phone numbers or keys slipped in.'), '', 'rest', 'sonnet', 'privacy-check')] }
-      ]
+      company: T.company,
+      depts: LAYOUT.map(function (d) {
+        return {
+          id: 'd-' + d[0], name: T.d[d[0]], color: d[1], type: d[2],
+          staff: d[3].map(function (s) {
+            var x = T.s[s[0]];
+            return { id: s[0] + '-' + Math.random().toString(36).slice(2, 7), name: x[0], role: x[1], desc: x[2], call: x[3], status: s[1], engine: 'default', model: s[2], file: s[3] };
+          })
+        };
+      })
     };
+  };
+
+  /* ---------- demo-mode answers (no key, no network) ---------- */
+  var DEMO = {
+    ko: {
+      work: '**{staff}** ({role}, {dept})의 **데모 답변**입니다. 오른쪽 위 **AI 연결**에서 실제 AI를 연결하면 이 자리에 진짜 결과가 들어갑니다.\n\n### 이렇게 진행할게요\n1. 요청을 한 줄로 정리합니다: "{task}"\n2. {role} 관점에서 좋은 결과의 기준을 잡습니다.\n3. 초안을 쓰고 검토팀에 넘깁니다.',
+      changed: '### 검토 후 고친 점', next: '### 다음 할 일\n- **AI 연결**에서 키를 넣고 같은 일을 다시 맡겨 보세요.',
+      review: 'PASS\n- 데모 검토: 구성과 다음 할 일이 분명합니다.\n- 실제 AI를 연결하면 사실과 문장을 꼼꼼히 확인합니다.'
+    },
+    en: {
+      work: 'This is a **demo answer** from **{staff}** ({role}, {dept}). Connect a real AI in **AI connections** and this space will hold the real work.\n\n### How I would handle it\n1. Restate the request in one line: "{task}"\n2. Decide what a good result looks like from the {role} point of view.\n3. Write a first draft and pass it to review.',
+      changed: '### What changed after review', next: '### Next step\n- Open **AI connections** (top right), add a key, and send the same task again.',
+      review: 'PASS\n- Demo review: the structure and next steps are clear.\n- With a real AI connected, this reviewer checks facts and wording.'
+    },
+    ja: {
+      work: '**{staff}**（{role}、{dept}）の**デモ回答**です。右上の**AI接続**で本物のAIをつなぐと、ここに実際の成果が入ります。\n\n### 進め方\n1. 依頼を1行にまとめます：「{task}」\n2. {role}の観点で、よい成果の基準を決めます。\n3. 下書きを書いてレビュー部に渡します。',
+      changed: '### レビュー後に直した点', next: '### 次にやること\n- **AI接続**でキーを入れて、同じ仕事をもう一度任せてみてください。',
+      review: 'PASS\n- デモレビュー：構成と次にやることが明確です。\n- 本物のAIをつなぐと、事実と文章を丁寧に確認します。'
+    },
+    zh: {
+      work: '这是 **{staff}**（{role}，{dept}）的**演示回答**。在右上角 **AI 连接**中接入真正的 AI 后，这里会显示真实成果。\n\n### 我会这样做\n1. 用一句话概括请求：“{task}”\n2. 从{role}的角度确定好成果的标准。\n3. 写出初稿，交给审核部。',
+      changed: '### 审核后的修改', next: '### 下一步\n- 在 **AI 连接**中填入密钥，再把同一项任务交一次。',
+      review: 'PASS\n- 演示审核：结构和下一步都很清楚。\n- 接入真正的 AI 后，审核员会仔细核对事实和文字。'
+    },
+    pt: {
+      work: 'Esta é uma **resposta de demonstração** de **{staff}** ({role}, {dept}). Conecte uma IA de verdade em **Conexões de IA** e aqui aparecerá o trabalho real.\n\n### Como eu faria\n1. Resumir o pedido em uma linha: "{task}"\n2. Definir o que é um bom resultado do ponto de vista de {role}.\n3. Escrever um primeiro rascunho e mandar para revisão.',
+      changed: '### O que mudou após a revisão', next: '### Próximo passo\n- Abra **Conexões de IA** (canto superior direito), adicione uma chave e envie a mesma tarefa de novo.',
+      review: 'PASS\n- Revisão de demonstração: a estrutura e os próximos passos estão claros.\n- Com uma IA conectada, a revisão confere fatos e redação.'
+    },
+    id: {
+      work: 'Ini **jawaban demo** dari **{staff}** ({role}, {dept}). Hubungkan AI sungguhan di **Koneksi AI** dan di sini akan muncul hasil kerja yang nyata.\n\n### Cara saya mengerjakannya\n1. Meringkas permintaan dalam satu baris: "{task}"\n2. Menentukan hasil yang baik dari sudut pandang {role}.\n3. Menulis draf pertama lalu mengirimnya ke peninjauan.',
+      changed: '### Yang diubah setelah tinjauan', next: '### Langkah berikutnya\n- Buka **Koneksi AI** (kanan atas), tambahkan kunci, lalu kirim tugas yang sama lagi.',
+      review: 'PASS\n- Tinjauan demo: struktur dan langkah berikutnya sudah jelas.\n- Dengan AI sungguhan, peninjau memeriksa fakta dan kata-katanya.'
+    }
+  };
+  CO.demoText = function (kind, ctx, lang) {
+    var D = DEMO[lang] || DEMO.en;
+    if (kind === 'review') return D.review;
+    var task = String(ctx.task || '').replace(/\s+/g, ' ').slice(0, 120);
+    var fill = function (s) { return s.replace(/\{(\w+)\}/g, function (m, k) { return k === 'task' ? task : (ctx[k] || ''); }); };
+    var out = '## ' + task + '\n\n' + fill(D.work) + '\n\n';
+    if (ctx.notes) out += D.changed + '\n- ' + ctx.notes.split('\n').filter(Boolean).slice(0, 3).join('\n- ') + '\n\n';
+    return out + D.next;
   };
 })();

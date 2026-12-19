@@ -173,7 +173,7 @@
     s += monitor(cx - 51, top + 41, stat, false) + monitor(cx + 21, top + 41, stat, true);
     s += '<rect x="' + (cx - 16) + '" y="' + (top + 72) + '" width="32" height="8" rx="2.5" fill="#F3F5F9" stroke="#C3CCDA" stroke-width=".8"/>';
     if (h % 3 === 0) s += '<rect x="' + (cx + 34) + '" y="' + (top + 71) + '" width="9" height="10" rx="2" fill="#FFFFFF" stroke="#C3CCDA"/><path d="M' + (cx + 43) + ' ' + (top + 73) + 'q4 2 0 5" fill="none" stroke="#C3CCDA" stroke-width="1.4"/>';
-    var en = opts.lang === 'en', fs = en ? 11.5 : 12.5, nm = U.cut(st.name, en ? 9.2 : 7.2), w = Math.max(66, Math.min(120, 30 + U.vw(nm) * fs));
+    var en = !!opts.latin, fs = en ? 11.5 : 12.5, nm = U.cut(st.name, en ? 9.2 : 7.2), w = Math.max(66, Math.min(120, 30 + U.vw(nm) * fs));
     s += '<g class="tag"><rect x="' + (cx - w / 2) + '" y="' + (top + 104) + '" width="' + w + '" height="21" rx="10.5" fill="#FFFFFF" stroke="#CBD3E1"/>';
     s += '<circle class="sdot" cx="' + (cx - w / 2 + 11) + '" cy="' + (top + 114.5) + '" r="4"/>';
     s += '<text x="' + (cx + 5) + '" y="' + (top + 119) + '" font-size="' + fs + '" font-weight="700" fill="#1E2A3B" text-anchor="middle">' + U.esc(nm) + '</text></g>';

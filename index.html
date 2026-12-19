@@ -27,10 +27,7 @@
     </div>
     <div class="chips" id="chips" aria-live="polite"></div>
     <div class="bar-acts">
-      <select id="lang" class="btn" data-ta="langLabel" aria-label="언어">
-        <option value="ko">한국어</option>
-        <option value="en">English</option>
-      </select>
+      <select id="lang" class="btn" data-ta="langLabel" aria-label="Language"></select>
       <button type="button" class="btn" id="btnAI"><span id="engDot" class="eng-dot demo"></span><span data-t="aiConnect">AI 연결</span></button>
       <button type="button" class="btn primary" id="btnZip" data-t="exportZip">직원 파일 받기</button>
     </div>
@@ -52,9 +49,18 @@
       </div>
 
       <form class="composer" id="composer" autocomplete="off">
+        <div class="cmode" role="group">
+          <button type="button" data-mode="one" class="on" aria-pressed="true" data-t="modeOne">한 가지 일</button>
+          <button type="button" data-mode="multi" aria-pressed="false" data-t="modeMulti">각자 맡기기</button>
+        </div>
         <textarea id="taskInput" rows="2" maxlength="4000" data-tp="composerPh" data-ta="composerPh"></textarea>
+        <div class="multi" id="multi" hidden>
+          <p class="muted small" data-t="multiHint"></p>
+          <div class="rows" id="rows"></div>
+          <div class="multi-acts"><button type="button" class="btn sm" id="addRow" data-t="addRow"></button><button type="button" class="btn sm" id="copyFirst" data-t="sameAll"></button></div>
+        </div>
         <div class="comp-row">
-          <label class="field"><span data-t="targetLabel">담당</span><select id="target"></select></label>
+          <label class="field one-only"><span data-t="targetLabel">담당</span><select id="target"></select></label>
           <label class="chk"><input type="checkbox" id="reviewChk" checked><span data-t="reviewLabel">검토 거치기</span></label>
           <button type="button" class="eng-note" id="engNote"></button>
           <span class="kbd" data-t="composerHint">Ctrl+Enter로 보내기</span>

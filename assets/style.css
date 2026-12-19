@@ -5,7 +5,7 @@
   --ok: #2FA67C; --warn: #D99A1E; --err: #D9534F; --off: #98A1B3; --info: #5B7FA6; --review: #8A6FB5;
   --shadow: 0 1px 2px rgba(30, 42, 59, .06), 0 8px 24px rgba(30, 42, 59, .07);
   --radius: 16px;
-  --font: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Hiragino Sans', 'Yu Gothic UI', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   color-scheme: light;
 }
@@ -17,6 +17,8 @@
     color-scheme: dark;
   }
 }
+html:lang(ja) { --font: 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Meiryo', 'Noto Sans JP', 'IBM Plex Sans KR', system-ui, sans-serif; }
+html:lang(zh-CN) { --font: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', 'Source Han Sans SC', 'IBM Plex Sans KR', system-ui, sans-serif; }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body { background: var(--bg); color: var(--ink); font: 14px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
@@ -148,6 +150,19 @@ select.btn { padding-right: 8px; }
 /* composer */
 .composer { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); transition: box-shadow .3s, border-color .3s; }
 .composer.flash { border-color: var(--spark); box-shadow: 0 0 0 4px rgba(255, 138, 91, .2); }
+.cmode { display: inline-flex; align-self: flex-start; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px; }
+.cmode button { border: 0; background: transparent; border-radius: 7px; padding: 4px 12px; cursor: pointer; font-size: 13px; color: var(--muted); }
+.cmode button.on { background: var(--panel); color: var(--ink); font-weight: 600; box-shadow: 0 1px 3px rgba(20, 30, 50, .14); }
+.cmode button:focus-visible { outline: 2px solid var(--spark); outline-offset: 1px; }
+.composer.is-multi .one-only { display: none; }
+.multi { display: flex; flex-direction: column; gap: 8px; }
+.multi p { margin: 0; }
+.rows { display: flex; flex-direction: column; gap: 6px; }
+.row { display: grid; grid-template-columns: minmax(150px, 230px) minmax(0, 1fr) auto; gap: 6px; align-items: center; animation: evin .25s ease-out; }
+.row select, .row input { border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; background: var(--panel); color: var(--ink); min-width: 0; width: 100%; }
+.row input:focus, .row select:focus { outline: 2px solid var(--spark); outline-offset: 0; }
+@media (max-width: 560px) { .row { grid-template-columns: minmax(0, 1fr) auto; } .row input { grid-column: 1 / -1; grid-row: 2; } }
+.multi-acts { display: flex; gap: 6px; flex-wrap: wrap; }
 .composer textarea { border: 0; resize: vertical; min-height: 48px; max-height: 260px; background: transparent; outline: none; font-size: 15px; width: 100%; }
 .comp-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .field { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
@@ -187,6 +202,14 @@ select.btn { padding-right: 8px; }
 .q-steps li.now { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); font-weight: 600; }
 .q-steps li.skip { opacity: .4; text-decoration: line-through; }
 .q-who, .q-wait { font-size: 12.5px; color: var(--muted); }
+.q-head { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.q-now { display: flex; flex-direction: column; gap: 6px; }
+.q-now + .q-now { border-top: 1px dashed var(--line); padding-top: 8px; }
+.q-title b { flex: 1; min-width: 0; }
+.qx { font-size: 18px; flex: none; }
+.q-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; }
+.q-list li { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.q-list em { color: var(--muted); font-style: normal; }
 
 /* feed */
 .evs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }

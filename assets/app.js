@@ -13,15 +13,28 @@
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) { } }
 
   /* ---------- language ---------- */
-  var lang = (function () { var v = lsGet(LANGKEY); if (v === 'ko' || v === 'en') return v; return /^ko/i.test(navigator.language || '') ? 'ko' : 'en'; })();
+  var LANG_CODES = CO.LANGS.map(function (l) { return l.code; });
+  function langInfo(c) { return CO.LANGS.filter(function (l) { return l.code === (c || lang); })[0] || CO.LANGS[1]; }
+  var lang = (function () {
+    var v = lsGet(LANGKEY); if (LANG_CODES.indexOf(v) >= 0) return v;
+    var prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+    for (var i = 0; i < prefs.length; i++) {
+      var p = String(prefs[i] || '').toLowerCase().split('-')[0];
+      if (p === 'in') p = 'id';
+      if (LANG_CODES.indexOf(p) >= 0) return p;
+    }
+    return 'en';
+  })();
   function t(k, v) {
-    var d = CO.I18N[lang] || CO.I18N.ko, s = d[k];
+    var d = CO.I18N[lang] || CO.I18N.en, s = d[k];
+    if (s == null) s = CO.I18N.en[k];
     if (s == null) s = CO.I18N.ko[k];
     if (s == null) s = k;
     if (v) s = s.replace(/\{(\w+)\}/g, function (m, n) { return v[n] != null ? v[n] : m; });
     return s;
   }
-  function people(n) { return lang === 'en' ? n + (n === 1 ? ' person' : ' people') : n + '명'; }
+  function people(n) { return t(n === 1 ? 'people1' : 'peopleN', { n: n }); }
+  function isKo() { return lang === 'ko'; }
   function statusLabel(s) { return t('st_' + s); }
   function short(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > (n || 46) ? s.slice(0, (n || 46) - 1) + '…' : s; }
   function timeStr(ts) { var d = new Date(ts); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
@@ -161,37 +174,37 @@
   /* ---------- prompts ---------- */
   function agentBody(s, d) {
     var role = s.role || t('noRole');
-    if (lang === 'en') {
+    if (!isKo()) {
       return 'You are ' + s.name + ' of the ' + d.name + ' department at "' + S.company + '".\n\nRole: ' + role + '\n' + (s.desc ? s.desc + '\n' : '') +
-        '\nRules:\n- Always answer in English.\n- Say so when you do not know something, and mark guesses as guesses.\n- Start with a short conclusion, then give reasons and next steps.\n- Do not ask for passwords, keys, or personal information, and do not repeat them in answers.\n';
+        '\nRules:\n- Always answer in ' + langInfo().ai + '.\n- Say so when you do not know something, and mark guesses as guesses.\n- Start with a short conclusion, then give reasons and next steps.\n- Do not ask for passwords, keys, or personal information, and do not repeat them in answers.\n';
     }
     return '당신은 "' + S.company + '"의 ' + d.name + ' 부서 ' + s.name + '입니다.\n\n역할: ' + role + '\n' + (s.desc ? s.desc + '\n' : '') +
       '\n규칙:\n- 항상 한국어로 답합니다.\n- 모르는 것은 모른다고 말하고, 추측은 추측이라고 표시합니다.\n- 답은 짧은 결론부터 쓰고, 근거와 다음 할 일을 이어서 적습니다.\n- 비밀번호, 키, 개인정보는 요청하지 않고, 받아도 답에 그대로 쓰지 않습니다.\n';
   }
-  function workerSystem(p) { return agentBody(p.staff, p.dept) + (lang === 'en' ? '\nHandle the task you receive now. Write the result in Markdown.' : '\n지금 받은 일을 바로 처리하세요. 결과는 Markdown으로 씁니다.'); }
+  function workerSystem(p) { return agentBody(p.staff, p.dept) + (!isKo() ? '\nHandle the task you receive now. Write the result in Markdown.' : '\n지금 받은 일을 바로 처리하세요. 결과는 Markdown으로 씁니다.'); }
   function reviewSystem(r) {
-    return agentBody(r.staff, r.dept) + (lang === 'en'
+    return agentBody(r.staff, r.dept) + (!isKo()
       ? '\nYou are reviewing a colleague\'s answer. The FIRST line must be exactly PASS or REVISE. Then write at most 5 short bullet notes. Do not rewrite the answer.'
       : '\n동료의 결과물을 검토합니다. 첫 줄은 반드시 PASS 또는 REVISE 중 하나만 씁니다. 그다음 짧은 메모를 최대 5줄 씁니다. 결과물을 대신 고쳐 쓰지 않습니다.');
   }
   function reviewUser(task, p, answer) {
-    return lang === 'en'
+    return !isKo()
       ? 'Task:\n' + task + '\n\nAnswer from ' + p.staff.name + ' (' + p.dept.name + '):\n' + answer
       : '요청:\n' + task + '\n\n' + p.staff.name + '(' + p.dept.name + ')의 결과물:\n' + answer;
   }
   function reviseUser(task, answer, notes) {
-    return lang === 'en'
+    return !isKo()
       ? 'Original task:\n' + task + '\n\nYour previous answer:\n' + answer + '\n\nReview notes:\n' + notes + '\n\nRewrite the answer so it addresses the notes. Return only the new answer.'
       : '원래 요청:\n' + task + '\n\n이전 결과물:\n' + answer + '\n\n검토 메모:\n' + notes + '\n\n검토 메모를 반영해 결과물을 다시 쓰세요. 새 결과물만 답합니다.';
   }
   function routerSystem() {
-    return lang === 'en'
+    return !isKo()
       ? 'You are the boss of "' + S.company + '". Read the task and pick the ONE staff member who should do it. Reply with only their number.'
       : '당신은 "' + S.company + '"의 사장입니다. 요청을 읽고 맡을 직원 한 명을 고르세요. 그 직원의 번호만 답하세요.';
   }
   function routerUser(task, list) {
     var lines = list.map(function (w, i) { return (i + 1) + '. ' + w.staff.name + ' | ' + w.dept.name + ' | ' + (w.staff.role || '-') + ' | ' + short(w.staff.desc, 90); });
-    return (lang === 'en' ? 'Staff:\n' : '직원 목록:\n') + lines.join('\n') + (lang === 'en' ? '\n\nTask:\n' : '\n\n요청:\n') + task;
+    return (!isKo() ? 'Staff:\n' : '직원 목록:\n') + lines.join('\n') + (!isKo() ? '\n\nTask:\n' : '\n\n요청:\n') + task;
   }
   function heuristic(text, list) {
     var q = String(text).toLowerCase(), best = list[0], bestScore = -1;
@@ -200,6 +213,7 @@
       hay.split(/[\s,.·:;!?()"'“”\/\-]+/).forEach(function (tok) { if (tok.length >= 2 && q.indexOf(tok) >= 0) score += tok.length; });
       for (var i = 0; i < hay.length - 1; i++) { var bg = hay.substr(i, 2); if (/[가-힣]{2}/.test(bg) && q.indexOf(bg) >= 0) score += 1; }
       if (w.staff.status === 'off') score -= 3;
+      if (busyWorkers[w.staff.id]) score -= 4;
       if (score > bestScore) { bestScore = score; best = w; }
     });
     return best;
@@ -214,7 +228,7 @@
   }
 
   /* ---------- pipeline ---------- */
-  var queue = [], running = null, feed = [];
+  var queue = [], active = [], feed = [], MAX_PARALLEL = 3, busyRefs = {}, busyWorkers = {};
   function errText(e) {
     var code = e && e.code || 'unknown';
     var base = t('err_' + code);
@@ -223,22 +237,54 @@
     return base + (code === 'nokey' || code === 'nomodel' || code === 'aborted' ? '' : detail);
   }
   function enqueue(text, target, review) {
-    var task = { id: U.uid(), text: text, target: target, review: review, status: 'queued', created: Date.now(), touched: [] };
+    var task = { id: U.uid(), text: text, target: target, review: review, status: 'queued', created: Date.now(), touched: [], holds: [] };
     queue.push(task);
     log('in', t('logQueued', { task: short(text) }));
     renderQueue(); pump();
   }
+  // Up to MAX_PARALLEL tasks run at once; one staff member works on one task at a time.
   function pump() {
-    if (running || !queue.length) return;
-    var task = queue.shift();
-    running = task; renderQueue(); updateComposer();
+    while (active.length < MAX_PARALLEL && queue.length) startTask(queue.shift());
+    renderQueue(); updateComposer();
+  }
+  function startTask(task) {
+    active.push(task);
     runTask(task).catch(function (e) { failTask(task, e); }).then(function () {
-      running = null; renderQueue(); updateComposer();
+      releaseAll(task);
+      if (task.lockedId && busyWorkers[task.lockedId] === task.id) delete busyWorkers[task.lockedId];
+      active = active.filter(function (x) { return x !== task; });
+      renderQueue(); updateComposer();
       setTimeout(pump, 300);
     });
   }
+  function hold(task, id, mode) { (busyRefs[id] = busyRefs[id] || []).push(mode); task.holds.push(id); SC.setBusy(id, mode); }
+  function release(task, id) {
+    var i = task.holds.lastIndexOf(id); if (i < 0) return;
+    task.holds.splice(i, 1);
+    var r = busyRefs[id] || []; r.pop();
+    if (!r.length) { delete busyRefs[id]; SC.setBusy(id, null); } else SC.setBusy(id, r[r.length - 1]);
+  }
+  function releaseAll(task) { task.holds.slice().reverse().forEach(function (id) { release(task, id); }); }
+  async function lockWorker(task, w, sig) {
+    var id = w.staff.id, warned = false;
+    while (busyWorkers[id] && busyWorkers[id] !== task.id) {
+      if (!warned) { warned = true; log('info', t('logWaitBusy', { name: w.staff.name })); }
+      await E.wait(500, sig);
+    }
+    busyWorkers[id] = task.id; task.lockedId = id;
+  }
+  function stopTask(id) {
+    var a = active.filter(function (x) { return x.id === id; })[0];
+    if (a) { if (a.ctrl) a.ctrl.abort(); return; }
+    var q = queue.filter(function (x) { return x.id === id; })[0];
+    if (q) { queue = queue.filter(function (x) { return x !== q; }); log('stop', t('logStopped', { task: short(q.text) })); renderQueue(); updateComposer(); }
+  }
+  function stopAll() {
+    queue.slice().forEach(function (q) { stopTask(q.id); });
+    active.forEach(function (a) { if (a.ctrl) a.ctrl.abort(); });
+  }
   function touch(task, id) { if (id && task.touched.indexOf(id) < 0) task.touched.push(id); }
-  function follow(id) { if (S.settings.follow && id) SC.focusStaff(id); }
+  function follow(id) { if (S.settings.follow && id && active.length <= 1) SC.focusStaff(id); }
   function step(task, s) { task.status = s; renderQueue(); }
   async function runTask(task) {
     var ctrl = task.ctrl = new AbortController(), sig = ctrl.signal;
@@ -246,7 +292,7 @@
     if (!workers.length) throw E.Error('noworkers');
     closePop();
     step(task, 'routing');
-    if (boss) { touch(task, boss.staff.id); follow(boss.staff.id); SC.setBusy(boss.staff.id, 'work'); SC.bubble(boss.staff.id, t('bGot'), 'typing'); }
+    if (boss) { touch(task, boss.staff.id); follow(boss.staff.id); hold(task, boss.staff.id, 'work'); SC.bubble(boss.staff.id, t('bGot'), 'typing'); }
     var pick = task.target !== 'auto' ? findStaff(task.target) : null;
     if (!pick) {
       var reng = boss ? engineFor(boss.staff, 'route') : S.settings.defaultEngine;
@@ -266,25 +312,26 @@
     }
     task.staffId = pick.staff.id; task.staffName = pick.staff.name; task.deptName = pick.dept.name;
     touch(task, pick.staff.id);
+    await lockWorker(task, pick, sig);
     if (pick.staff.status === 'off') { pick.staff.status = 'work'; save(); renderScene(); renderChips(); log('info', t('logCalledIn', { name: pick.staff.name })); }
     log('route', boss ? t('logRouted', { boss: boss.staff.name, name: pick.staff.name, dept: pick.dept.name }) : t('logRoutedNoBoss', { name: pick.staff.name, dept: pick.dept.name }));
     if (boss && boss.staff.id !== pick.staff.id) {
       SC.bubble(boss.staff.id, t('bAssign', { name: pick.staff.name }), '');
       await SC.fly(boss.staff.id, pick.staff.id);
-      SC.setBusy(boss.staff.id, null); SC.bubble(boss.staff.id, null);
-    } else if (boss) { SC.setBusy(boss.staff.id, null); SC.bubble(boss.staff.id, null); }
+      release(task, boss.staff.id); SC.bubble(boss.staff.id, null);
+    } else if (boss) { release(task, boss.staff.id); SC.bubble(boss.staff.id, null); }
     if (sig.aborted) throw E.Error('aborted');
 
     step(task, 'working');
     follow(pick.staff.id);
     var weng = engineFor(pick.staff, 'work');
     task.engine = engineLabel(weng);
-    SC.setBusy(pick.staff.id, 'work'); SC.bubble(pick.staff.id, t('bWorking'), 'typing');
+    hold(task, pick.staff.id, 'work'); SC.bubble(pick.staff.id, t('bWorking'), 'typing');
     log('work', t('logWorking', { name: pick.staff.name, engine: engineLabel(weng) }));
     var ctx = { task: task.text, staff: pick.staff.name, role: pick.staff.role, dept: pick.dept.name };
     var answer = await ask(weng, workerSystem(pick), task.text, sig, 'work', ctx);
     task.answer = answer;
-    SC.setBusy(pick.staff.id, null); SC.bubble(pick.staff.id, t('bDone'), 'ok');
+    release(task, pick.staff.id); SC.bubble(pick.staff.id, t('bDone'), 'ok');
     var last = pick.staff.id;
 
     var revs = task.review ? reviewerList() : [];
@@ -297,12 +344,12 @@
       SC.bubble(pick.staff.id, null);
       follow(rev.staff.id);
       var veng = engineFor(rev.staff, 'review');
-      SC.setBusy(rev.staff.id, 'review'); SC.bubble(rev.staff.id, t('bReviewing'), 'typing');
+      hold(task, rev.staff.id, 'review'); SC.bubble(rev.staff.id, t('bReviewing'), 'typing');
       log('review', t('logReviewing', { name: rev.staff.name, engine: engineLabel(veng) }));
       var rtext = await ask(veng, reviewSystem(rev), reviewUser(task.text, pick, answer), sig, 'review', ctx);
       var v = parseVerdict(rtext);
       task.reviewer = rev.staff.name; task.notes = v.notes; task.verdict = v.pass ? 'pass' : 'revise';
-      SC.setBusy(rev.staff.id, null);
+      release(task, rev.staff.id);
       last = rev.staff.id;
       if (v.pass) { SC.bubble(rev.staff.id, t('bPass'), 'ok'); log('ok', t('logPass', { name: rev.staff.name })); }
       else {
@@ -310,10 +357,10 @@
         if (S.settings.revise) {
           await SC.fly(rev.staff.id, pick.staff.id);
           follow(pick.staff.id);
-          SC.setBusy(pick.staff.id, 'work'); SC.bubble(pick.staff.id, t('bFixing'), 'typing');
+          hold(task, pick.staff.id, 'work'); SC.bubble(pick.staff.id, t('bFixing'), 'typing');
           answer = await ask(weng, workerSystem(pick), reviseUser(task.text, answer, v.notes), sig, 'work', Object.assign({}, ctx, { notes: v.notes }));
           task.answer = answer; task.revised = true;
-          SC.setBusy(pick.staff.id, null); SC.bubble(pick.staff.id, t('bDone'), 'ok');
+          release(task, pick.staff.id); SC.bubble(pick.staff.id, t('bDone'), 'ok');
           log('work', t('logRevised', { name: pick.staff.name }));
           last = pick.staff.id;
         }
@@ -334,14 +381,15 @@
     log('done', t('logDone', { title: res.title }), res.id);
     toast(t('toastDone'), res.id);
     chime();
-    setTimeout(function () { task.touched.forEach(function (id) { SC.bubble(id, null); }); if (!running && !queue.length && S.settings.follow && !popFor) SC.fitAll(); }, 2600);
+    setTimeout(function () { task.touched.forEach(function (id) { SC.bubble(id, null); }); if (!active.length && !queue.length && S.settings.follow && !popFor) SC.fitAll(); }, 2600);
   }
   function failTask(task, e) {
     var aborted = e && e.code === 'aborted';
     task.status = aborted ? 'stopped' : 'error';
-    task.touched.forEach(function (id) { SC.setBusy(id, null); SC.bubble(id, null); });
+    releaseAll(task);
+    task.touched.forEach(function (id) { SC.bubble(id, null); });
     var who = task.touched[task.touched.length - 1];
-    if (aborted) { log('stop', t('logStopped')); if (who) SC.bubble(who, t('bStopped'), 'warn'); }
+    if (aborted) { log('stop', t('logStopped', { task: short(task.text) })); if (who) SC.bubble(who, t('bStopped'), 'warn'); }
     else {
       var msg = errText(e);
       log('err', msg, null, (e && (e.code === 'nokey' || e.code === 'nomodel' || e.code === 'auth' || e.code === 'model' || e.code === 'base')) ? 'ai' : null);
@@ -457,20 +505,26 @@
   var STEPS = ['routing', 'working', 'review', 'done'];
   function renderQueue() {
     var el = $('queue');
-    if (!running && !queue.length) { el.innerHTML = ''; el.hidden = true; return; }
+    if (!active.length && !queue.length) { el.innerHTML = ''; el.hidden = true; return; }
     el.hidden = false;
-    var h = '';
-    if (running) {
-      var cur = STEPS.indexOf(running.status);
-      h += '<div class="q-now"><div class="q-title"><span class="spin" aria-hidden="true"></span><b>' + U.esc(short(running.text, 60)) + '</b></div>';
-      h += '<ol class="q-steps">' + STEPS.map(function (s, i) {
-        var skip = s === 'review' && !running.review;
-        return '<li class="' + (skip ? 'skip' : i < cur ? 'did' : i === cur ? 'now' : '') + '">' + U.esc(t('step_' + s)) + '</li>';
+    var h = active.length > 1 ? '<div class="q-head">' + U.esc(t('qActive', { n: active.length })) + '</div>' : '';
+    active.forEach(function (task) {
+      var cur = STEPS.indexOf(task.status);
+      h += '<div class="q-now"><div class="q-title"><span class="spin" aria-hidden="true"></span><b>' + U.esc(short(task.text, 60)) + '</b>' +
+        '<button type="button" class="x qx" data-stop="' + U.esc(task.id) + '" aria-label="' + U.esc(t('stopTask')) + '" title="' + U.esc(t('stopTask')) + '">×</button></div>';
+      h += '<ol class="q-steps">' + STEPS.map(function (st, i) {
+        var skip = st === 'review' && !task.review;
+        return '<li class="' + (skip ? 'skip' : i < cur ? 'did' : i === cur ? 'now' : '') + '">' + U.esc(t('step_' + st)) + '</li>';
       }).join('') + '</ol>';
-      if (running.staffName) h += '<div class="q-who">' + U.esc(t('qWho', { name: running.staffName, dept: running.deptName })) + '</div>';
+      if (task.staffName) h += '<div class="q-who">' + U.esc(t('qWho', { name: task.staffName, dept: task.deptName })) + '</div>';
       h += '</div>';
+    });
+    if (queue.length) {
+      h += '<div class="q-wait">' + U.esc(t('qWaiting', { n: queue.length })) + '</div><ul class="q-list">' + queue.map(function (q) {
+        var who = q.target !== 'auto' && findStaff(q.target);
+        return '<li><span>' + U.esc(short(q.text, 44)) + (who ? ' <em>· ' + U.esc(who.staff.name) + '</em>' : '') + '</span><button type="button" class="x qx" data-stop="' + U.esc(q.id) + '" aria-label="' + U.esc(t('stopTask')) + '">×</button></li>';
+      }).join('') + '</ul>';
     }
-    if (queue.length) h += '<div class="q-wait">' + U.esc(t('qWaiting', { n: queue.length })) + '</div>';
     el.innerHTML = h;
   }
 
@@ -537,13 +591,13 @@
   }
   function agentMd(s, d, fileName) {
     var role = s.role || t('noRole');
-    var desc = lang === 'en'
+    var desc = !isKo()
       ? d.name + ' team: ' + s.name + '. ' + role + (s.desc ? '. ' + s.desc : '') + ' Use when a request fits this role.'
       : d.name + ' 부서의 ' + s.name + '입니다. ' + role + (s.desc ? '. ' + s.desc : '') + ' 관련 요청이 오면 사용합니다.';
     return '---\nname: ' + fileName + '\ndescription: ' + JSON.stringify(desc) + '\ntools: Read, Grep, Glob\nmodel: ' + s.model + '\n---\n\n' + agentBody(s, d);
   }
   function claudeMd(map) {
-    var en = lang === 'en', boss = bossInfo();
+    var en = !isKo(), boss = bossInfo();
     var s = en
       ? '# ' + S.company + ' (boss rules)\n\nIn this folder, Claude is the boss' + (boss ? ' (' + boss.staff.name + ')' : '') + '. The boss reads each request first and hands it to one suitable staff member.\n\n## Rules\n\n- Call one staff member per request. If several are needed, call them one at a time.\n- Answer simple questions directly without calling staff.\n- Send only the final result to the review department, if there is one.\n- Never pass passwords, keys, or personal information to staff.\n\n## Departments and staff\n\n'
       : '# ' + S.company + ' (사장 규칙)\n\n이 폴더에서 Claude는 사장' + (boss ? '(' + boss.staff.name + ')' : '') + '입니다. 요청을 먼저 읽고 알맞은 직원 한 명에게 넘깁니다.\n\n## 규칙\n\n- 요청 하나에 직원은 한 명만 부릅니다. 여러 명이 필요하면 한 명씩 차례로 부릅니다.\n- 간단한 질문은 직원을 거치지 않고 바로 답합니다.\n- 검토 부서가 있으면 최종 결과물만 검토를 거칩니다.\n- 비밀번호, 키, 개인정보는 직원에게 넘기지 않습니다.\n\n## 부서와 직원\n\n';
@@ -567,7 +621,7 @@
   /* ---------- rendering ---------- */
   function renderScene() {
     SC.render(S, sel, {
-      lang: lang, people: people, statusLabel: statusLabel, lounge: t('lounge'), emptyRoom: t('emptyRoom'), emptyOffice: t('emptyOffice'), floorLabel: t('floorLabel')
+      lang: lang, latin: langInfo().latin, people: people, statusLabel: statusLabel, lounge: t('lounge'), emptyRoom: t('emptyRoom'), emptyOffice: t('emptyOffice'), floorLabel: t('floorLabel')
     });
   }
   function renderChips() {
@@ -593,9 +647,58 @@
     });
     return h;
   }
+  /* ---------- "assign to each" rows ---------- */
+  var cmode = 'one', rows = [];
+  function workerOptions(selected) {
+    var boss = bossInfo(), h = '';
+    S.depts.forEach(function (d) {
+      if (d.type === 'review') return;
+      var items = d.staff.filter(function (s) { return !(boss && s.id === boss.staff.id); });
+      if (!items.length) return;
+      h += '<optgroup label="' + U.esc(d.name) + '">' + items.map(function (s) {
+        return '<option value="' + U.esc(s.id) + '"' + (s.id === selected ? ' selected' : '') + '>' + U.esc(s.name + (s.role ? ' · ' + s.role : '')) + '</option>';
+      }).join('') + '</optgroup>';
+    });
+    return h;
+  }
+  function nextWorker() {
+    var used = rows.map(function (r) { return r.staffId; }), all = workerList(true);
+    var free = all.filter(function (w) { return used.indexOf(w.staff.id) < 0; })[0] || all[0];
+    return free ? free.staff.id : '';
+  }
+  function ensureRows() {
+    rows = rows.filter(function (r) { return r.staffId && findStaff(r.staffId); });
+    while (rows.length < 2 && workerList(true).length > rows.length) rows.push({ staffId: nextWorker(), text: '' });
+  }
+  function renderRows() {
+    ensureRows();
+    $('rows').innerHTML = rows.map(function (r, i) {
+      return '<div class="row" data-i="' + i + '"><select data-r="staff" aria-label="' + U.esc(t('rowStaff')) + '">' + workerOptions(r.staffId) + '</select>' +
+        '<input type="text" data-r="text" maxlength="4000" value="' + U.esc(r.text) + '" placeholder="' + U.esc(t('rowTaskPh')) + '" aria-label="' + U.esc(t('rowTaskPh')) + '">' +
+        '<button type="button" class="x" data-r="del" aria-label="' + U.esc(t('removeRow')) + '" title="' + U.esc(t('removeRow')) + '"' + (rows.length < 2 ? ' disabled' : '') + '>×</button></div>';
+    }).join('');
+  }
+  function setMode(m) {
+    cmode = m === 'multi' ? 'multi' : 'one';
+    [].forEach.call(document.querySelectorAll('.cmode [data-mode]'), function (b) { var on = b.getAttribute('data-mode') === cmode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    $('composer').classList.toggle('is-multi', cmode === 'multi');
+    $('taskInput').hidden = cmode === 'multi';
+    $('multi').hidden = cmode !== 'multi';
+    if (cmode === 'multi') renderRows();
+    updateComposer();
+  }
+  function addRowFor(staffId, focus) {
+    var empty = rows.filter(function (r) { return !r.text.trim(); });
+    var row = empty.filter(function (r) { return r.staffId === staffId; })[0] || (staffId && empty.length && rows.every(function (r) { return r.staffId !== staffId; }) ? empty[0] : null);
+    if (row && staffId) row.staffId = staffId;
+    else { row = { staffId: staffId || nextWorker(), text: '' }; rows.push(row); }
+    renderRows();
+    if (focus) { var inp = $('rows').querySelectorAll('input[data-r="text"]')[rows.indexOf(row)]; if (inp) inp.focus(); }
+  }
   function renderComposer() {
     var tg = $('target'), cur = tg.value;
     tg.innerHTML = targetOptions(cur);
+    if (cmode === 'multi') renderRows();
     if (cur && tg.querySelector('option[value="' + (window.CSS && CSS.escape ? CSS.escape(cur) : cur) + '"]')) tg.value = cur; else tg.value = 'auto';
     updateComposer();
   }
@@ -604,14 +707,16 @@
     var note = eng === 'demo' ? t('engNoteDemo') : (ready(eng) ? t('engNote', { engine: engineLabel(eng) }) : t('engNoteMissing', { engine: engineLabel(eng) }));
     $('engNote').textContent = note;
     $('engDot').className = 'eng-dot ' + (eng === 'demo' ? 'demo' : ready(eng) ? 'on' : 'warn');
-    $('stopBtn').hidden = !running;
+    $('stopBtn').hidden = !active.length && !queue.length;
+    $('sendBtn').textContent = t(cmode === 'multi' ? 'sendAll' : 'send');
   }
   function renderAll() {
-    document.documentElement.lang = lang;
+    document.documentElement.lang = langInfo().html;
     document.title = t('docTitle');
     $('company').value = S.company;
     applyStatic();
     renderChips(); renderScene(); renderComposer(); renderFeed(); renderQueue(); renderResults(); renderEditor(); renderTabs();
+    setMode(cmode);
   }
   function applyStatic() {
     [].forEach.call(document.querySelectorAll('[data-t]'), function (el) { el.textContent = t(el.getAttribute('data-t')); });
@@ -766,6 +871,7 @@
 
   /* ---------- events ---------- */
   function bind() {
+    $('lang').innerHTML = CO.LANGS.map(function (l) { return '<option value="' + l.code + '">' + U.esc(l.label) + '</option>'; }).join('');
     SC.init($('scene'), $('stage'), {
       onStaff: function (id) {
         if (popFor === id) { closePop(); return; }
@@ -783,7 +889,7 @@
     $('company').addEventListener('input', function (e) { S.company = e.target.value.slice(0, 40) || t('defaultCompany'); save(); });
     $('lang').addEventListener('change', function (e) {
       var oldLang = lang;
-      lang = e.target.value === 'en' ? 'en' : 'ko'; lsSet(LANGKEY, lang);
+      lang = LANG_CODES.indexOf(e.target.value) >= 0 ? e.target.value : 'en'; lsSet(LANGKEY, lang);
       if (!S.edited) { var f = fresh(); S.company = f.company; S.depts = f.depts; sel = null; save(true); }
       else if (translateDefaults(oldLang, lang)) toast(t('toastLangKept'));
       closePop(); renderAll();
@@ -803,6 +909,7 @@
       var st = b.getAttribute('data-st'), a = b.getAttribute('data-pop');
       if (st) { x.staff.status = st; save(); renderScene(); renderChips(); renderEditor(); openPop(x.staff.id); return; }
       if (a === 'close') closePop();
+      if (a === 'assign' && cmode === 'multi') { closePop(); addRowFor(x.staff.id, true); toast(t('toastRowAdded', { name: x.staff.name })); return; }
       if (a === 'assign') { closePop(); renderComposer(); $('target').value = x.staff.id; $('taskInput').focus(); $('composer').classList.add('flash'); setTimeout(function () { $('composer').classList.remove('flash'); }, 700); }
       if (a === 'edit') { closePop(); selectStaff(x.staff.id, { tab: 'edit' }); var f = document.querySelector('.sform [data-sf="name"]'); if (f) f.focus(); }
     });
@@ -810,6 +917,13 @@
 
     $('composer').addEventListener('submit', function (e) {
       e.preventDefault();
+      if (cmode === 'multi') {
+        var todo = rows.filter(function (r) { return r.text.trim() && findStaff(r.staffId); });
+        if (!todo.length) { toast(t('toastMultiEmpty')); var fi = $('rows').querySelector('input[data-r="text"]'); if (fi) fi.focus(); return; }
+        todo.forEach(function (r) { enqueue(r.text.trim(), r.staffId, $('reviewChk').checked); r.text = ''; });
+        renderRows(); toast(t('toastQueuedN', { n: todo.length })); switchTab('activity');
+        return;
+      }
       var v = $('taskInput').value.trim();
       if (!v) { $('taskInput').focus(); toast(t('toastEmptyTask')); return; }
       enqueue(v, $('target').value || 'auto', $('reviewChk').checked);
@@ -819,7 +933,29 @@
     $('taskInput').addEventListener('keydown', function (e) {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); $('composer').requestSubmit ? $('composer').requestSubmit() : $('sendBtn').click(); }
     });
-    $('stopBtn').addEventListener('click', function () { if (running && running.ctrl) running.ctrl.abort(); });
+    $('stopBtn').addEventListener('click', stopAll);
+    $('queue').addEventListener('click', function (e) { var b = e.target.closest('[data-stop]'); if (b) stopTask(b.getAttribute('data-stop')); });
+    [].forEach.call(document.querySelectorAll('.cmode [data-mode]'), function (b) {
+      b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); var f = cmode === 'multi' ? $('rows').querySelector('input[data-r="text"]') : $('taskInput'); if (f) f.focus(); });
+    });
+    $('rows').addEventListener('input', function (e) {
+      var row = e.target.closest('.row'); if (!row) return; var r = rows[+row.getAttribute('data-i')]; if (!r) return;
+      if (e.target.getAttribute('data-r') === 'text') r.text = e.target.value.slice(0, 4000);
+      if (e.target.getAttribute('data-r') === 'staff') r.staffId = e.target.value;
+    });
+    $('rows').addEventListener('change', function (e) {
+      if (e.target.getAttribute('data-r') !== 'staff') return;
+      var row = e.target.closest('.row'), r = rows[+row.getAttribute('data-i')]; if (r) r.staffId = e.target.value;
+    });
+    $('rows').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-r="del"]'); if (!b || rows.length < 2) return;
+      rows.splice(+b.closest('.row').getAttribute('data-i'), 1); renderRows();
+    });
+    $('rows').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); $('composer').requestSubmit ? $('composer').requestSubmit() : $('sendBtn').click(); }
+    });
+    $('addRow').addEventListener('click', function () { if (rows.length >= 12) return; addRowFor('', true); });
+    $('copyFirst').addEventListener('click', function () { var first = rows[0] && rows[0].text; if (!first) return; rows.forEach(function (r) { r.text = first; }); renderRows(); });
     $('engNote').addEventListener('click', function () { renderAISettings(); showDialog($('dlgAI')); });
 
     [].forEach.call(document.querySelectorAll('.tabs [data-tab]'), function (b) { b.addEventListener('click', function () { switchTab(b.getAttribute('data-tab')); }); });

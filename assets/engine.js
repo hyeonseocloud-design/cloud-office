@@ -108,25 +108,11 @@
   var demo = {
     work: async function (ctx, lang, signal) {
       await wait(1400 + Math.random() * 900, signal);
-      var task = ctx.task.replace(/\s+/g, ' ').slice(0, 120);
-      if (lang === 'en') {
-        return '## ' + task + '\n\n' +
-          'This is a **demo answer** from **' + ctx.staff + '** (' + (ctx.role || 'staff') + ', ' + ctx.dept + '). Connect a real AI in **AI connections** and this space will hold the real work.\n\n' +
-          '### How I would handle it\n1. Restate the request in one line: "' + task + '"\n2. Decide what a good result looks like from the ' + (ctx.role || 'team') + ' point of view.\n3. Write a first draft and pass it to review.\n\n' +
-          (ctx.notes ? '### What changed after review\n- ' + ctx.notes.split('\n').filter(Boolean).slice(0, 3).join('\n- ') + '\n\n' : '') +
-          '### Next step\n- Open **AI connections** (top right), add a key, and send the same task again.';
-      }
-      return '## ' + task + '\n\n' +
-        '**' + ctx.staff + '** (' + (ctx.role || '직원') + ', ' + ctx.dept + ')의 **데모 답변**입니다. 오른쪽 위 **AI 연결**에서 실제 AI를 연결하면 이 자리에 진짜 결과가 들어갑니다.\n\n' +
-        '### 이렇게 진행할게요\n1. 요청을 한 줄로 정리합니다: "' + task + '"\n2. ' + (ctx.role || '담당 업무') + ' 관점에서 좋은 결과의 기준을 잡습니다.\n3. 초안을 쓰고 검토팀에 넘깁니다.\n\n' +
-        (ctx.notes ? '### 검토 후 고친 점\n- ' + ctx.notes.split('\n').filter(Boolean).slice(0, 3).join('\n- ') + '\n\n' : '') +
-        '### 다음 할 일\n- **AI 연결**에서 키를 넣고 같은 일을 다시 맡겨 보세요.';
+      return CO.demoText('work', ctx, lang);
     },
     review: async function (ctx, lang, signal) {
       await wait(1100 + Math.random() * 600, signal);
-      return lang === 'en'
-        ? 'PASS\n- Demo review: the structure and next steps are clear.\n- With a real AI connected, this reviewer checks facts and wording.'
-        : 'PASS\n- 데모 검토: 구성과 다음 할 일이 분명합니다.\n- 실제 AI를 연결하면 사실과 문장을 꼼꼼히 확인합니다.';
+      return CO.demoText('review', ctx, lang);
     }
   };
 
