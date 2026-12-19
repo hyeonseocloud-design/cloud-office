@@ -55,7 +55,8 @@
 
   function textOf(parts) { return (parts || []).map(function (p) { return p && typeof p.text === 'string' ? p.text : ''; }).join(''); }
 
-  async function call(conn, system, user, signal) {
+  // opts.maxTokens caps the reply length (Claude only). Short jobs like routing or review do not need 2048.
+  async function call(conn, system, user, signal, opts) {
     var p = conn.provider, model = String(conn.model || '').trim(), key = String(conn.key || '').trim(), j, text = '';
     if (PROVIDERS[p] && PROVIDERS[p].needsKey && !key) throw EngineError('nokey');
     if (!model) throw EngineError('nomodel');
@@ -63,7 +64,7 @@
       j = await postJSON('https://api.anthropic.com/v1/messages', {
         'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01',
         'anthropic-dangerous-direct-browser-access': 'true'
-      }, { model: model, max_tokens: 2048, system: system, messages: [{ role: 'user', content: user }] }, signal);
+      }, { model: model, max_tokens: (opts && opts.maxTokens) || 2048, system: system, messages: [{ role: 'user', content: user }] }, signal);
       text = (j.content || []).filter(function (b) { return b && b.type === 'text'; }).map(function (b) { return b.text; }).join('\n');
     } else if (p === 'openai') {
       j = await postJSON('https://api.openai.com/v1/responses', {

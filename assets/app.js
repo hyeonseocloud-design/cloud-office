@@ -168,8 +168,10 @@
   }
   function ask(engineId, system, user, signal, demoKind, ctx) {
     if (engineId === 'demo') return E.demo[demoKind](ctx, lang, signal);
-    return E.call(connFor(engineId), system, user, signal);
+    return E.call(connFor(engineId), system, user, signal, { maxTokens: MAX_OUT[demoKind] });
   }
+  // Reply-length caps per job: routing returns one number, review returns PASS/REVISE plus a few notes.
+  var MAX_OUT = { route: 16, review: 600 };
 
   /* ---------- prompts ---------- */
   function agentBody(s, d) {
@@ -294,6 +296,7 @@
     step(task, 'routing');
     if (boss) { touch(task, boss.staff.id); follow(boss.staff.id); hold(task, boss.staff.id, 'work'); SC.bubble(boss.staff.id, t('bGot'), 'typing'); }
     var pick = task.target !== 'auto' ? findStaff(task.target) : null;
+    if (!pick && workers.length === 1) pick = workers[0]; // nothing to choose, so skip the routing call
     if (!pick) {
       var reng = boss ? engineFor(boss.staff, 'route') : S.settings.defaultEngine;
       if (reng === 'demo') { await E.wait(900, sig); pick = heuristic(task.text, workers); }
