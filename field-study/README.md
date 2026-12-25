@@ -20,3 +20,5 @@ Available in 한국어, English, 日本語, 简体中文 and Русский. Add
 - On a shared computer, turn on **Keep nothing in this browser**.
 
 The method is based on [a video by 시선 SEESUN](https://www.youtube.com/watch?v=nkqvWvQ51Go) (in Korean) and the studies listed on the page. The review gaps are this page's own choice.
+
+Made by [@clouven.ai on Instagram](https://www.instagram.com/clouven.ai/).

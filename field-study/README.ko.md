@@ -18,3 +18,5 @@
 - 함께 쓰는 컴퓨터에서는 "이 브라우저에 기록 남기지 않기"를 켜세요.
 
 공부 방법은 [시선 SEESUN의 영상](https://www.youtube.com/watch?v=nkqvWvQ51Go)과 페이지 안에 적은 연구를 참고했어요. 복습 간격은 이 페이지에서 정한 값이에요.
+
+만든 사람: [인스타그램 @clouven.ai](https://www.instagram.com/clouven.ai/)
